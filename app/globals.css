@@ -194,6 +194,15 @@ html { transition: --site-accent 0.35s ease; }
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+/* Cursor spotlight on cards (position comes from components/spotlight.tsx). Mouse devices only. */
+@media (hover: hover) and (pointer: fine) {
+  .glass:hover,
+  .glass-light:hover {
+    background-image: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--site-accent) 14%, transparent), transparent 65%);
+    border-color: color-mix(in srgb, var(--site-accent) 30%, rgba(255, 255, 255, 0.05));
+  }
+}
+
 /* Phones: big blurred glows are expensive to paint — keep them tiny or off */
 @media (max-width: 767px) {
   .card-glow {

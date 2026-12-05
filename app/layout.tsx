@@ -7,7 +7,7 @@ import { MusicPlayer } from '@/components/music-player'
 import { LoadingScreen } from "@/components/loading-screen"
 import { ScrollProgress } from "@/components/scroll-progress"
 import { CustomCursor } from "@/components/custom-cursor"
-import { Snow } from "@/components/snow"
+import { Spotlight } from "@/components/spotlight"
 import { EasterEgg } from "@/components/easter-egg"
 import { SfxListener } from "@/components/sfx"
 import { Grain } from "@/components/grain"
@@ -124,7 +124,7 @@ export default function RootLayout({
         <ScrollProgress />
         <CustomCursor />
         <LoadingScreen />
-        <Snow />
+        <Spotlight />
         <EasterEgg />
         <SfxListener />
         <Grain />
