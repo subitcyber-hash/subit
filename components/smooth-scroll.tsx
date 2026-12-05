@@ -6,7 +6,7 @@ import { useEffect } from "react"
 // page glides toward it. Everything else (keyboard, scrollbar drag, #anchor links, touch) stays native, and
 // scrollable boxes inside the page (terminal, playlist) keep their own scrolling.
 // Off for touch devices and for visitors who prefer reduced motion.
-const EASE_MS = 140 // lower = snappier, higher = floatier
+const EASE_MS = 90 // lower = snappier, higher = floatier
 
 function innerScroller(el: EventTarget | null, dy: number): boolean {
   let n = el as HTMLElement | null
