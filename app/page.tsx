@@ -2,6 +2,7 @@
 
 import { Navbar } from "@/components/navbar"
 import { Hero } from "@/components/hero"
+import { Marquee } from "@/components/marquee"
 import { About } from "@/components/about"
 import { Projects } from "@/components/projects"
 import { Socials } from "@/components/socials"
@@ -15,6 +16,7 @@ export default function Home() {
     <main className="relative min-h-screen overflow-hidden">
       <Navbar />
       <Hero />
+      <Marquee />
       <About />
       <Projects />
       <Socials />

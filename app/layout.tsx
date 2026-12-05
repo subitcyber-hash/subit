@@ -10,6 +10,7 @@ import { CustomCursor } from "@/components/custom-cursor"
 import { Snow } from "@/components/snow"
 import { EasterEgg } from "@/components/easter-egg"
 import { SfxListener } from "@/components/sfx"
+import { Grain } from "@/components/grain"
 import { ACCENT_INIT_SCRIPT } from "@/lib/accent"
 
 const geist = Geist({ 
@@ -126,6 +127,7 @@ export default function RootLayout({
         <Snow />
         <EasterEgg />
         <SfxListener />
+        <Grain />
         {children}
         <MusicPlayer />
         <Analytics/>
