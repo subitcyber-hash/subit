@@ -8,6 +8,7 @@ import { LoadingScreen } from "@/components/loading-screen"
 import { ScrollProgress } from "@/components/scroll-progress"
 import { CustomCursor } from "@/components/custom-cursor"
 import { Spotlight } from "@/components/spotlight"
+import { SmoothScroll } from "@/components/smooth-scroll"
 import { EasterEgg } from "@/components/easter-egg"
 import { SfxListener } from "@/components/sfx"
 import { Grain } from "@/components/grain"
@@ -125,6 +126,7 @@ export default function RootLayout({
         <CustomCursor />
         <LoadingScreen />
         <Spotlight />
+        <SmoothScroll />
         <EasterEgg />
         <SfxListener />
         <Grain />
