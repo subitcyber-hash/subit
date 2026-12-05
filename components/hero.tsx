@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { Instagram, ChevronDown } from "lucide-react"
 import { useTypingAnimation } from "@/hooks/use-typing"
+import { OrganicShapes } from "@/components/organic-shapes"
 
 const IG_URL = "https://instagram.com/subynxz" // main account
 
@@ -58,10 +59,24 @@ function Greeting() {
 export function Hero() {
   const [mounted, setMounted] = useState(false)
   const [isMobile, setIsMobile] = useState(true) // assume phone until measured
+  // The cinematic loader announces when its reveal opens; the hero's entrance animations replay from there.
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     setMounted(true)
     setIsMobile(window.matchMedia("(max-width: 767px)").matches)
+    if (document.documentElement.dataset.loaded === "1") {
+      setReady(true)
+      return
+    }
+    const on = () => setReady(true)
+    window.addEventListener("subit:loaded", on, { once: true })
+    // safety net: never leave the hero hidden if the loader event is missed
+    const t = window.setTimeout(on, 9000)
+    return () => {
+      window.removeEventListener("subit:loaded", on)
+      window.clearTimeout(t)
+    }
   }, [])
 
   return (
@@ -125,6 +140,8 @@ export function Hero() {
             transition={{ duration: p.duration, repeat: Infinity, ease: "easeInOut", delay: i * 0.2 }}
           />
         ))}
+
+        <OrganicShapes animateMorph={!isMobile} />
       </div>
 
       {/* Bottom fade — blends the hero into the About section */}
@@ -133,7 +150,7 @@ export function Hero() {
       />
 
       {/* ── Main Content ── */}
-      <div className="relative z-10 mx-auto max-w-7xl px-6 text-center">
+      <div key={ready ? "in" : "pre"} className="relative z-10 mx-auto max-w-7xl px-6 text-center">
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
