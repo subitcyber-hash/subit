@@ -2,93 +2,58 @@
 
 import { useEffect, useRef, useState } from "react"
 
+type Mode = "arrow" | "hand" | "text"
+
+const INTERACTIVE = "a, button, [role='button'], summary, label[for], select, [data-tilt], [data-magnetic]"
+const TEXT =
+  "input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]), textarea, [contenteditable='true']"
+
+// macOS-style cursors drawn as inline SVG (white fill, dark outline, soft shadow).
+// Each is positioned so its hotspot sits exactly on the pointer.
+const SHADOW = "drop-shadow(0 1px 1.5px rgba(0,0,0,.45))"
+
 export function CustomCursor() {
-  const dotRef = useRef<HTMLDivElement>(null)
-  const ringRef = useRef<HTMLDivElement>(null)
+  const elRef = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
   const [clicking, setClicking] = useState(false)
-  const [hovering, setHovering] = useState(false)
-  const [text, setText] = useState(false)
+  const [mode, setMode] = useState<Mode>("arrow")
 
   useEffect(() => {
-    // Touch phones have no cursor: skip the animation loop and DOM observer entirely
+    // Touch phones have no cursor: skip everything
     if (navigator.maxTouchPoints > 0 || window.matchMedia("(pointer: coarse)").matches) return
 
-    // Use refs + direct DOM manipulation for max speed — no React re-renders
-    let ringX = -100, ringY = -100
-    let dotX = -100, dotY = -100
-    let frame: number
-
-    const moveDot = (x: number, y: number) => {
-      dotX = x
-      dotY = y
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate(${x}px, ${y}px)`
-      }
-    }
-
-    const animateRing = () => {
-      // Ring follows dot with smooth lerp — faster: 0.18 factor
-      ringX += (dotX - ringX) * 0.18
-      ringY += (dotY - ringY) * 0.18
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate(${ringX}px, ${ringY}px)`
-      }
-      frame = requestAnimationFrame(animateRing)
-    }
-
+    const root = document.documentElement
     const onMove = (e: MouseEvent) => {
-      moveDot(e.clientX, e.clientY)
+      if (elRef.current) elRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`
       setVisible(true)
       // Hide the system arrow only once a real mouse has moved (never on touch)
-      document.documentElement.classList.add("cc-on")
+      root.classList.add("cc-on")
     }
-
+    const onOver = (e: MouseEvent) => {
+      const t = e.target as Element | null
+      if (!t?.closest) return
+      setMode(t.closest(TEXT) ? "text" : t.closest(INTERACTIVE) ? "hand" : "arrow")
+    }
     const onDown = () => setClicking(true)
     const onUp = () => setClicking(false)
     const onLeave = () => setVisible(false)
     const onEnter = () => setVisible(true)
 
-    // Text fields get a thin I-beam style bar instead of the ring
-    const onOver = (e: MouseEvent) => {
-      const t = e.target as Element | null
-      setText(!!t?.closest?.("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]), textarea, [contenteditable='true']"))
-    }
-    const onHoverIn = () => setHovering(true)
-    const onHoverOut = () => setHovering(false)
-
     window.addEventListener("mousemove", onMove, { passive: true })
     window.addEventListener("mousedown", onDown)
     window.addEventListener("mouseup", onUp)
+    document.addEventListener("mouseover", onOver, { passive: true })
     document.addEventListener("mouseleave", onLeave)
     document.addEventListener("mouseenter", onEnter)
-    document.addEventListener("mouseover", onOver, { passive: true })
-
-    // Add hover detection to interactive elements
-    const addListeners = () => {
-      document.querySelectorAll("a, button, [role='button'], input, textarea").forEach(el => {
-        el.addEventListener("mouseenter", onHoverIn)
-        el.addEventListener("mouseleave", onHoverOut)
-      })
-    }
-    addListeners()
-
-    // Re-add listeners when DOM changes
-    const observer = new MutationObserver(addListeners)
-    observer.observe(document.body, { childList: true, subtree: true })
-
-    frame = requestAnimationFrame(animateRing)
 
     return () => {
       window.removeEventListener("mousemove", onMove)
       window.removeEventListener("mousedown", onDown)
       window.removeEventListener("mouseup", onUp)
+      document.removeEventListener("mouseover", onOver)
       document.removeEventListener("mouseleave", onLeave)
       document.removeEventListener("mouseenter", onEnter)
-      document.removeEventListener("mouseover", onOver)
-      document.documentElement.classList.remove("cc-on")
-      cancelAnimationFrame(frame)
-      observer.disconnect()
+      root.classList.remove("cc-on")
     }
   }, [])
 
@@ -96,41 +61,45 @@ export function CustomCursor() {
   if (typeof navigator !== "undefined" && navigator.maxTouchPoints > 0) return null
 
   return (
-    <>
-      {/* Outer ring — slightly delayed */}
-      <div
-        ref={ringRef}
-        className="pointer-events-none fixed left-0 top-0 z-[9998] rounded-full"
-        style={{
-          width: text ? 2 : hovering ? 44 : 32,
-          height: text ? 24 : hovering ? 44 : 32,
-          marginLeft: text ? -1 : hovering ? -22 : -16,
-          marginTop: text ? -12 : hovering ? -22 : -16,
-          borderRadius: text ? 2 : undefined,
-          background: text ? "var(--site-accent)" : undefined,
-          border: `1px solid color-mix(in srgb, var(--site-accent) ${hovering ? 60 : 30}%, transparent)`,
-          ...(text ? {} : { background: hovering ? "color-mix(in srgb, var(--site-accent) 6%, transparent)" : "transparent" }),
-          opacity: visible ? 1 : 0,
-          transition: "width 0.15s, height 0.15s, margin 0.15s, border-color 0.15s, opacity 0.2s",
-          willChange: "transform",
-        }}
-      />
-
-      {/* Inner dot — instant */}
-      <div
-        ref={dotRef}
-        className="pointer-events-none fixed left-0 top-0 z-[9999] rounded-full bg-site-accent"
-        style={{
-          width: clicking ? 6 : 7,
-          height: clicking ? 6 : 7,
-          marginLeft: clicking ? -3 : -3.5,
-          marginTop: clicking ? -3 : -3.5,
-          opacity: visible && !text ? 1 : 0,
-          boxShadow: "0 0 6px color-mix(in srgb, var(--site-accent) 70%, transparent)",
-          transition: "width 0.1s, height 0.1s, opacity 0.15s",
-          willChange: "transform",
-        }}
-      />
-    </>
+    <div
+      ref={elRef}
+      aria-hidden="true"
+      className="pointer-events-none fixed left-0 top-0 z-[9999]"
+      style={{ opacity: visible ? 1 : 0, transition: "opacity .15s", willChange: "transform" }}
+    >
+      <div style={{ transform: clicking ? "scale(.92)" : "scale(1)", transition: "transform .1s", transformOrigin: "0 0" }}>
+        {mode === "arrow" && (
+          // hotspot = tip of the arrow at (0,0)
+          <svg width="20" height="26" viewBox="0 0 20 26" style={{ display: "block", filter: SHADOW }}>
+            <path
+              d="M2 1.5v18.2l4.6-4.3 3.2 7.4 3-1.3-3.2-7.3h6.5z"
+              fill="#fff"
+              stroke="#111"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+          </svg>
+        )}
+        {mode === "hand" && (
+          // pointing hand; hotspot at the fingertip, so shift the SVG up/left
+          <svg width="24" height="26" viewBox="0 0 24 26" style={{ display: "block", filter: SHADOW, marginLeft: -9, marginTop: -2 }}>
+            <path
+              d="M9 2.2c-1 0-1.8.8-1.8 1.8v9.2l-1.6-1.6c-.7-.7-1.9-.7-2.5 0-.6.6-.6 1.6 0 2.2l5 6.3c.9 1.3 2.4 2 4 2h3.2c2.7 0 4.9-2.2 4.9-4.9V12c0-.9-.7-1.6-1.6-1.6s-1.6.7-1.6 1.6v-1.2c0-.9-.7-1.6-1.6-1.6S14.800 9.900 14.800 10.800V9.800c0-.9-.7-1.600-1.600-1.600-.4 0-.8.2-1.100.4V4c0-1-.8-1.800-1.800-1.800z"
+              fill="#fff"
+              stroke="#111"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
+          </svg>
+        )}
+        {mode === "text" && (
+          // I-beam; hotspot at its centre
+          <svg width="12" height="24" viewBox="0 0 12 24" style={{ display: "block", filter: SHADOW, marginLeft: -6, marginTop: -12 }}>
+            <path d="M3 2h6M6 2v20M3 22h6" stroke="#fff" strokeWidth="4" strokeLinecap="round" fill="none" />
+            <path d="M3 2h6M6 2v20M3 22h6" stroke="#111" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+          </svg>
+        )}
+      </div>
+    </div>
   )
 }
