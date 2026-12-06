@@ -8,6 +8,7 @@ export function CustomCursor() {
   const [visible, setVisible] = useState(false)
   const [clicking, setClicking] = useState(false)
   const [hovering, setHovering] = useState(false)
+  const [text, setText] = useState(false)
 
   useEffect(() => {
     // Touch phones have no cursor: skip the animation loop and DOM observer entirely
@@ -39,6 +40,8 @@ export function CustomCursor() {
     const onMove = (e: MouseEvent) => {
       moveDot(e.clientX, e.clientY)
       setVisible(true)
+      // Hide the system arrow only once a real mouse has moved (never on touch)
+      document.documentElement.classList.add("cc-on")
     }
 
     const onDown = () => setClicking(true)
@@ -46,6 +49,11 @@ export function CustomCursor() {
     const onLeave = () => setVisible(false)
     const onEnter = () => setVisible(true)
 
+    // Text fields get a thin I-beam style bar instead of the ring
+    const onOver = (e: MouseEvent) => {
+      const t = e.target as Element | null
+      setText(!!t?.closest?.("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]), textarea, [contenteditable='true']"))
+    }
     const onHoverIn = () => setHovering(true)
     const onHoverOut = () => setHovering(false)
 
@@ -54,6 +62,7 @@ export function CustomCursor() {
     window.addEventListener("mouseup", onUp)
     document.addEventListener("mouseleave", onLeave)
     document.addEventListener("mouseenter", onEnter)
+    document.addEventListener("mouseover", onOver, { passive: true })
 
     // Add hover detection to interactive elements
     const addListeners = () => {
@@ -76,6 +85,8 @@ export function CustomCursor() {
       window.removeEventListener("mouseup", onUp)
       document.removeEventListener("mouseleave", onLeave)
       document.removeEventListener("mouseenter", onEnter)
+      document.removeEventListener("mouseover", onOver)
+      document.documentElement.classList.remove("cc-on")
       cancelAnimationFrame(frame)
       observer.disconnect()
     }
@@ -91,12 +102,14 @@ export function CustomCursor() {
         ref={ringRef}
         className="pointer-events-none fixed left-0 top-0 z-[9998] rounded-full"
         style={{
-          width: hovering ? 44 : 32,
-          height: hovering ? 44 : 32,
-          marginLeft: hovering ? -22 : -16,
-          marginTop: hovering ? -22 : -16,
+          width: text ? 2 : hovering ? 44 : 32,
+          height: text ? 24 : hovering ? 44 : 32,
+          marginLeft: text ? -1 : hovering ? -22 : -16,
+          marginTop: text ? -12 : hovering ? -22 : -16,
+          borderRadius: text ? 2 : undefined,
+          background: text ? "var(--site-accent)" : undefined,
           border: `1px solid color-mix(in srgb, var(--site-accent) ${hovering ? 60 : 30}%, transparent)`,
-          background: hovering ? "color-mix(in srgb, var(--site-accent) 6%, transparent)" : "transparent",
+          ...(text ? {} : { background: hovering ? "color-mix(in srgb, var(--site-accent) 6%, transparent)" : "transparent" }),
           opacity: visible ? 1 : 0,
           transition: "width 0.15s, height 0.15s, margin 0.15s, border-color 0.15s, opacity 0.2s",
           willChange: "transform",
@@ -108,11 +121,11 @@ export function CustomCursor() {
         ref={dotRef}
         className="pointer-events-none fixed left-0 top-0 z-[9999] rounded-full bg-site-accent"
         style={{
-          width: clicking ? 4 : 5,
-          height: clicking ? 4 : 5,
-          marginLeft: clicking ? -2 : -2.5,
-          marginTop: clicking ? -2 : -2.5,
-          opacity: visible ? 1 : 0,
+          width: clicking ? 6 : 7,
+          height: clicking ? 6 : 7,
+          marginLeft: clicking ? -3 : -3.5,
+          marginTop: clicking ? -3 : -3.5,
+          opacity: visible && !text ? 1 : 0,
           boxShadow: "0 0 6px color-mix(in srgb, var(--site-accent) 70%, transparent)",
           transition: "width 0.1s, height 0.1s, opacity 0.15s",
           willChange: "transform",

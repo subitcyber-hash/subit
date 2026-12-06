@@ -43,7 +43,12 @@ export function AccentSwitcher() {
       }
     }
     window.addEventListener("storage", onStorage)
-    return () => window.removeEventListener("storage", onStorage)
+    const onChange = (e: Event) => setAccent((e as CustomEvent<AccentId>).detail)
+    window.addEventListener("subit:accent-change", onChange)
+    return () => {
+      window.removeEventListener("storage", onStorage)
+      window.removeEventListener("subit:accent-change", onChange)
+    }
   }, [])
 
   const choose = (id: AccentId) => {

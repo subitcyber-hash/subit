@@ -1,9 +1,11 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { play } from "@/lib/sfx"
+import { play, setSfxOn } from "@/lib/sfx"
+import { applyAccent, storeAccent } from "@/lib/accent"
 import {
   COMMANDS,
+  commandEffect,
   MAX_INPUT,
   chatReply,
   completeCommand,
@@ -179,8 +181,44 @@ export function Terminal() {
     const fx = secretEffect(clean)
     if (fx === "matrix") window.dispatchEvent(new Event("subit:matrix"))
     if (fx === "hire") window.setTimeout(() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }), 900)
-    setEntries((prev) => [...prev, { id: nextId.current++, cmd: clean, lines: result.lines }].slice(-MAX_ENTRIES))
-    if (!fx) play(result.lines.some((l) => l.kind === "text" && l.tone === "error") ? "error" : "reply")
+
+    const ui = commandEffect(clean)
+    let lines = result.lines
+    const id = nextId.current++
+    const patch = (l: Line[]) => setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, lines: l } : e)))
+    if (ui?.type === "accent") {
+      applyAccent(ui.id)
+      storeAccent(ui.id)
+      window.dispatchEvent(new CustomEvent("subit:accent-change", { detail: ui.id }))
+    } else if (ui?.type === "goto") {
+      const target = ui.id === "home" ? document.body : document.getElementById(ui.id)
+      if (ui.id === "home") window.scrollTo({ top: 0, behavior: "smooth" })
+      else if (target) window.setTimeout(() => target.scrollIntoView({ behavior: "smooth" }), 400)
+      else lines = [{ kind: "text", text: `goto: couldn't find '${ui.id}' on this page.`, tone: "error" }]
+    } else if (ui?.type === "sfx") {
+      setSfxOn(ui.on)
+      if (ui.on) play("toggle", true)
+    } else if (ui?.type === "history") {
+      const h = [...history.current].reverse()
+      lines = h.length
+        ? h.map((c, i) => ({ kind: "row" as const, key: String(i + 1), value: c }))
+        : [{ kind: "text", text: "No history yet.", tone: "dim" }]
+    } else if (ui?.type === "nowplaying") {
+      fetch("/api/lastfm/now-playing", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((d: { status?: string; track?: { title: string; artist: string; url: string | null } }) => {
+          if ((d.status === "playing" || d.status === "last") && d.track) {
+            patch([
+              { kind: "text", text: d.status === "playing" ? "🎧 Listening right now:" : "🎧 Last played:", tone: "accent" },
+              { kind: "row", key: "track", value: d.track.title, href: d.track.url ?? undefined },
+              { kind: "row", key: "artist", value: d.track.artist },
+            ])
+          } else patch([{ kind: "text", text: "Nothing playing right now. 🔇", tone: "dim" }])
+        })
+        .catch(() => patch([{ kind: "text", text: "Couldn't reach the music feed.", tone: "error" }]))
+    }
+    setEntries((prev) => [...prev, { id, cmd: clean, lines }].slice(-MAX_ENTRIES))
+    if (!fx && ui?.type !== "sfx") play(lines.some((l) => l.kind === "text" && l.tone === "error") ? "error" : "reply")
   }, [clear, askAi])
 
   const submit = (cmd: string) => {
@@ -335,7 +373,7 @@ export function Terminal() {
           </div>
 
           <div className="tm-chips" role="group" aria-label="Quick commands">
-            {COMMANDS.map((c) => (
+            {COMMANDS.filter((c) => c.quick).map((c) => (
               <button
                 key={c.name}
                 type="button"
