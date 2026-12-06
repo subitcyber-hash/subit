@@ -6,6 +6,7 @@ import { ageYears, ageArticle } from '@/lib/age'
 import { MusicPlayer } from '@/components/music-player'
 import { LoadingScreen } from "@/components/loading-screen"
 import { ScrollProgress } from "@/components/scroll-progress"
+import { ChristmasTree } from "@/components/christmas-tree"
 import { CustomCursor } from "@/components/custom-cursor"
 import { Spotlight } from "@/components/spotlight"
 import { SmoothScroll } from "@/components/smooth-scroll"
@@ -132,6 +133,7 @@ export default function RootLayout({
         <EasterEgg />
         <SfxListener />
         <Grain />
+        <ChristmasTree />
         {children}
         <MusicPlayer />
         <Analytics/>

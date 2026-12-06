@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
-import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion"
+import { AnimatePresence, animate, motion } from "framer-motion"
 
 // Cinematic page loader (home page only):
 //   1. image cards cycle one after another (clip-path wipe + settle), with counter, label and progress
 //   2. the last card is the SUBIT wordmark
-//   3. "dark reveal": a soft-edged hole opens from the centre and eats the black screen, revealing the hero
+//   3. exit: the whole loader fades + scales away (opacity/transform only, so it stays on the GPU and never lags)
 // It announces itself to the rest of the page with the `subit:loaded` event + <html data-loaded> so the hero's
 // entrance animations start exactly when the reveal opens. Skippable. Reduced motion → quick fade.
 
@@ -18,8 +18,8 @@ const CARDS = [
   { src: "/hero-bg.webp", label: "Good vibes", pos: "50% 40%" },
 ]
 const TOTAL = CARDS.length + 1 // + wordmark card
-const STEP = 650 // ms each card stays
-const REVEAL = 1.35 // s for the dark reveal
+const STEP = 520 // ms each card stays
+const REVEAL = 0.8 // s for the exit fade
 const EASE = [0.76, 0, 0.24, 1] as const
 
 const pad = (n: number) => String(n).padStart(2, "0")
@@ -33,19 +33,27 @@ export function LoadingScreen() {
   const pathname = usePathname()
   const [phase, setPhase] = useState<"cards" | "reveal" | "done">("cards")
   const [idx, setIdx] = useState(0)
-  const [pct, setPct] = useState(0)
+  const pctRef = useRef<HTMLSpanElement>(null)
+  const barRef = useRef<HTMLDivElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
   const [reduced, setReduced] = useState(false)
   const pageReady = useRef(false)
-  const r = useMotionValue(-22) // hole radius in %, −22 = fully black
-  const mask = useTransform(r, (v) => `radial-gradient(circle at 50% 50%, transparent ${v}%, #000 ${v + 20}%)`)
 
   const reveal = useCallback(
     (fast = false) => {
       setPhase((p) => (p === "cards" ? "reveal" : p))
       window.setTimeout(announceLoaded, fast ? 120 : 380)
-      animate(r, 135, { duration: fast ? 0.8 : REVEAL, ease: [0.7, 0, 0.2, 1], onComplete: () => setPhase("done") })
+      const el = rootRef.current
+      if (!el) return setPhase("done")
+      el.animate(
+        [
+          { opacity: 1, transform: "scale(1)" },
+          { opacity: 0, transform: "scale(1.06)" },
+        ],
+        { duration: (fast ? 0.5 : REVEAL) * 1000, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" },
+      ).onfinish = () => setPhase("done")
     },
-    [r],
+    [],
   )
 
   // lock scroll while the loader is up
@@ -82,7 +90,11 @@ export function LoadingScreen() {
     }
 
     const total = STEP * TOTAL
-    const prog = animate(0, 100, { duration: total / 1000, ease: "easeInOut", onUpdate: (v) => setPct(Math.round(v)) })
+    const prog = animate(0, 100, { duration: total / 1000, ease: "easeInOut", onUpdate: (v) => {
+        if (pctRef.current) pctRef.current.textContent = `${Math.round(v)}%`
+        if (barRef.current) barRef.current.style.transform = `scaleX(${v / 100})`
+      },
+    })
     let i = 0
     const tick = window.setInterval(() => {
       i++
@@ -131,9 +143,10 @@ export function LoadingScreen() {
       <noscript>
         <style>{`.cl-root{display:none!important}`}</style>
       </noscript>
-      <motion.div
+      <div
+        ref={rootRef}
         className="cl-root fixed inset-0 z-[999] overflow-hidden bg-black text-white"
-        style={{ WebkitMaskImage: mask, maskImage: mask }}
+        style={{ willChange: "opacity, transform" }}
         role="status"
         aria-label="Loading"
       >
@@ -166,10 +179,10 @@ export function LoadingScreen() {
             <AnimatePresence initial>
               <motion.div
                 key={idx}
-                className="absolute inset-0 overflow-hidden rounded-2xl border border-white/10 bg-neutral-950 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]"
+                className="absolute inset-0 overflow-hidden rounded-2xl border border-white/10 bg-neutral-950 "
                 initial={{ clipPath: "inset(100% 0% 0% 0%)", y: 40, rotate: idx % 2 ? 3 : -3 }}
-                animate={{ clipPath: "inset(0% 0% 0% 0%)", y: 0, rotate: 0, transition: { duration: 0.7, ease: EASE } }}
-                exit={{ opacity: 0, scale: 0.9, y: -50, filter: "blur(8px)", transition: { duration: 0.5, ease: "easeIn" } }}
+                animate={{ clipPath: "inset(0% 0% 0% 0%)", y: 0, rotate: 0, transition: { duration: 0.55, ease: EASE } }}
+                exit={{ opacity: 0, scale: 0.92, y: -40, transition: { duration: 0.35, ease: "easeIn" } }}
               >
                 {last ? (
                   <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-neutral-900 to-black">
@@ -198,13 +211,13 @@ export function LoadingScreen() {
                       alt=""
                       draggable={false}
                       className="h-full w-full object-cover"
-                      style={{ objectPosition: CARDS[idx].pos, filter: "saturate(0.9) contrast(1.05)" }}
+                      style={{ objectPosition: CARDS[idx].pos, willChange: "transform" }}
                       initial={{ scale: 1.35 }}
                       animate={{ scale: 1.02 }}
                       transition={{ duration: STEP / 1000 + 0.6, ease: "easeOut" }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
-                    <span className="absolute left-4 top-3 text-5xl font-bold leading-none tracking-tighter text-white/90 mix-blend-overlay sm:text-6xl">
+                    <span className="absolute left-4 top-3 text-5xl font-bold leading-none tracking-tighter text-white/90 sm:text-6xl">
                       {pad(idx + 1)}
                     </span>
                   </>
@@ -240,13 +253,13 @@ export function LoadingScreen() {
                 </AnimatePresence>
               </span>
             </div>
-            <span className="tabular-nums text-white/90">{pct}%</span>
+            <span ref={pctRef} className="tabular-nums text-white/90">0%</span>
           </div>
           <div className="h-px w-full overflow-hidden bg-white/10">
-            <div className="h-full origin-left bg-site-accent" style={{ transform: `scaleX(${pct / 100})` }} />
+            <div ref={barRef} className="h-full origin-left bg-site-accent" style={{ transform: "scaleX(0)", willChange: "transform" }} />
           </div>
         </motion.div>
-      </motion.div>
+      </div>
     </>
   )
 }

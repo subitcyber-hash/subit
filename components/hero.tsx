@@ -4,19 +4,10 @@ import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { Instagram, ChevronDown } from "lucide-react"
 import { useTypingAnimation } from "@/hooks/use-typing"
-import { OrganicShapes } from "@/components/organic-shapes"
 
 const IG_URL = "https://instagram.com/subynxz" // main account
 
 // Reduced to 6 particles
-const PARTICLES = [
-  { x: 120, y: 340, drift: -80,  duration: 6.2, size: 2, opacity: 0.4 },
-  { x: 560, y: 480, drift: -60,  duration: 5.4, size: 3, opacity: 0.5 },
-  { x: 200, y: 600, drift: -100, duration: 7.3, size: 2, opacity: 0.4 },
-  { x: 670, y: 150, drift: -160, duration: 5.9, size: 3, opacity: 0.3 },
-  { x: 180, y: 260, drift: -130, duration: 9.2, size: 1, opacity: 0.5 },
-  { x: 820, y: 430, drift: -85,  duration: 5.7, size: 3, opacity: 0.2 },
-]
 
 // Isolated so the 10x/sec typing updates re-render only this span, not the whole hero
 function TypingText() {
@@ -98,7 +89,7 @@ export function Hero() {
         />
 
         {/* Video — no drift animation, just static */}
-        {mounted && !isMobile && (
+        {mounted && ready && !isMobile && (
         <div className="absolute inset-0 hidden sm:block">
           <video
             autoPlay loop muted playsInline preload="none"
@@ -130,18 +121,7 @@ export function Hero() {
           transition={isMobile ? { duration: 0 } : { duration: 8, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* 6 particles only after mount */}
-        {mounted && !isMobile && PARTICLES.map((p, i) => (
-          <motion.div
-            key={i}
-            className="absolute rounded-full bg-white pointer-events-none"
-            style={{ width: p.size, height: p.size, left: p.x, top: p.y, willChange: "transform, opacity" }}
-            animate={{ y: [p.y, p.y + p.drift, p.y], opacity: [0, p.opacity, 0] }}
-            transition={{ duration: p.duration, repeat: Infinity, ease: "easeInOut", delay: i * 0.2 }}
-          />
-        ))}
 
-        <OrganicShapes animateMorph={!isMobile} />
       </div>
 
       {/* Bottom fade — blends the hero into the About section */}
