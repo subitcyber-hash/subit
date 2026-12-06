@@ -125,6 +125,7 @@ export function Projects() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.08 }}
                 whileHover={{ y: -4 }}
+                style={{ perspective: 900 }}
               >
                 {project.href ? (
                   <a
@@ -132,11 +133,12 @@ export function Projects() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className={cardClass}
+                    data-tilt
                   >
                     {card}
                   </a>
                 ) : (
-                  <div className={cardClass}>{card}</div>
+                  <div className={cardClass} data-tilt>{card}</div>
                 )}
               </motion.div>
             )

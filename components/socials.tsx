@@ -106,8 +106,9 @@ export function Socials() {
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {socials.map((social, index) => (
+            <div key={social.name} className="h-full" style={{ perspective: 900 }}>
             <motion.a
-              key={social.name}
+              data-tilt
               href={social.href}
               target="_blank"
               rel="noopener noreferrer"
@@ -117,7 +118,7 @@ export function Socials() {
               // Removed stagger delay — all cards animate at same time
               transition={{ duration: 0.4 }}
               whileHover={{ scale: 1.02, y: -4 }}
-              className="group relative flex items-center gap-4 overflow-hidden rounded-2xl p-6 transition-colors duration-200"
+              className="group relative flex h-full items-center gap-4 overflow-hidden rounded-2xl p-6 transition-colors duration-200"
               style={{
                 // Removed backdropFilter blur — biggest perf fix
                 background: "rgba(255, 255, 255, 0.05)",
@@ -144,6 +145,7 @@ export function Socials() {
                 <p className="text-sm text-muted-foreground">{social.handle}</p>
               </div>
             </motion.a>
+            </div>
           ))}
         </div>
       </div>

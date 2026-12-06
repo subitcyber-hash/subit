@@ -187,6 +187,7 @@ export function Hero() {
           {/* Instagram (main account) */}
           <motion.a
             href={IG_URL}
+            data-magnetic
             target="_blank"
             rel="noopener noreferrer"
             className="glass-light flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-white/80 transition-colors duration-100 hover:bg-white/10 hover:text-site-accent"
