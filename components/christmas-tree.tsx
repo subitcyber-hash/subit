@@ -12,7 +12,7 @@ const LIGHTS: [number, number, string][] = [
 ]
 
 const CSS = `
-.xt{position:fixed;left:12px;bottom:10px;z-index:40;width:92px;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.xt{position:fixed;left:16px;bottom:12px;z-index:40;width:160px;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
 .xt svg{display:block;width:100%;height:auto;overflow:visible}
 .xt-tree{transform-origin:60px 160px;animation:xt-sway 6s ease-in-out infinite}
 .xt-l{animation:xt-twinkle 1.8s ease-in-out infinite}
@@ -23,7 +23,7 @@ const CSS = `
 @keyframes xt-sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
 @keyframes xt-twinkle{0%,100%{opacity:.25}50%{opacity:1}}
 @keyframes xt-pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.18);opacity:1}}
-@media (max-width:640px){.xt{width:64px;left:8px;bottom:8px}}
+@media (max-width:640px){.xt{width:104px;left:8px;bottom:8px}}
 @media print{.xt{display:none}}
 @media (prefers-reduced-motion:reduce){.xt-tree,.xt-l,.xt-star{animation:none}.xt-l{opacity:.9}}
 `
