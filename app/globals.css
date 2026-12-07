@@ -230,5 +230,3 @@ html { transition: --site-accent 0.35s ease; }
   }
 }
 
-/* Custom cursor replaces the system arrow (set by CustomCursor once a mouse moves) */
-html.cc-on, html.cc-on * { cursor: none !important; }

@@ -7,7 +7,6 @@ import { MusicPlayer } from '@/components/music-player'
 import { LoadingScreen } from "@/components/loading-screen"
 import { ScrollProgress } from "@/components/scroll-progress"
 import { ChristmasTree } from "@/components/christmas-tree"
-import { CustomCursor } from "@/components/custom-cursor"
 import { Spotlight } from "@/components/spotlight"
 import { SmoothScroll } from "@/components/smooth-scroll"
 import { HoverFx } from "@/components/hover-fx"
@@ -125,7 +124,6 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased">
         <ScrollProgress />
-        <CustomCursor />
         <LoadingScreen />
         <Spotlight />
         <SmoothScroll />
