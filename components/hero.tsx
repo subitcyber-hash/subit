@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { Instagram, ChevronDown } from "lucide-react"
 import { OilButton } from "@/components/oil-button"
-import { Hero3D } from "@/components/hero-3d"
 import { useTypingAnimation } from "@/hooks/use-typing"
 
 const IG_URL = "https://instagram.com/subynxz" // main account
@@ -79,7 +78,7 @@ export function Hero() {
       <div className="absolute inset-0">
 
         {/* Artwork: a 1920px copy (the 5464px original was heavy to decode), no live blur filter (expensive) —
-            darkening is done by the overlay below. <Hero3D /> moves this layer with the mouse (transform only). */}
+            darkening is done by the overlay below. moves this layer with the mouse (transform only). */}
         <div
           data-hero-art
           className="absolute inset-0"
@@ -95,8 +94,6 @@ export function Hero() {
         <div className="absolute inset-0 bg-black/62" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80" />
 
-        {/* 3D background: perspective grid room + floating wireframe solids, swings with the mouse */}
-        <Hero3D />
 
         {/* 2 static glow orbs instead of 4 animated — massive perf win */}
         <div
