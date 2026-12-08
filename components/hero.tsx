@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react"
 import { motion } from "framer-motion"
 import { Instagram, ChevronDown } from "lucide-react"
 import { OilButton } from "@/components/oil-button"
+import { HeroReveal } from "@/components/hero-reveal"
 import { LiveStrip } from "@/components/live-strip"
 
 const IG_URL = "https://instagram.com/subynxz" // main account
@@ -89,6 +90,8 @@ export function Hero() {
         />
 
         <div className="absolute inset-0 bg-black/62" />
+        {/* second image, revealed under the cursor */}
+        <HeroReveal />
         {/* darkens as you scroll away (see the scroll effect above) */}
         <div data-hero-dark className="absolute inset-0 bg-black" style={{ opacity: 0 }} />
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80" />
