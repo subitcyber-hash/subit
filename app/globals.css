@@ -281,7 +281,7 @@ html { transition: --site-accent 0.35s ease; }
 /* liquid string behind the oil button (shape comes from the SVG goo filter in oil-button.tsx) */
 .oil-pill,
 .oil-blob {
-  background: color-mix(in srgb, var(--site-accent) 62%, #20103a);
+  background: #ffffff;
 }
 .oil-goo {
   opacity: 0.95;
