@@ -78,35 +78,21 @@ export function Hero() {
       {/* ── Background ── */}
       <div className="absolute inset-0">
 
-        {/* Static image — always shown */}
+        {/* Artwork: a 1920px copy (the 5464px original was heavy to decode), no live blur filter (expensive) —
+            darkening is done by the overlay below. <Hero3D /> moves this layer with the mouse (transform only). */}
         <div
+          data-hero-art
           className="absolute inset-0"
           style={{
-            backgroundImage: "url('/hero-bg.webp')",
+            backgroundImage: "url('/hero-bg-1920.webp')",
             backgroundSize: "cover",
             backgroundPosition: "center",
-            filter: "blur(3px) brightness(0.5) contrast(1.05)",
-            // 3D depth: the artwork tilts and slides against the mouse (--px/--py come from <Hero3D />)
-            transform:
-              "perspective(1400px) rotateY(calc(var(--px, 0) * 2.2deg)) rotateX(calc(var(--py, 0) * -1.6deg)) translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -10px), 0) scale(1.14)",
+            transform: "scale(1.1)",
             willChange: "transform",
           }}
         />
 
-        {/* Video — no drift animation, just static */}
-        {mounted && ready && !isMobile && (
-        <div className="absolute inset-0 hidden sm:block">
-          <video
-            autoPlay loop muted playsInline preload="none"
-            className="h-full w-full object-cover"
-            style={{ filter: "blur(3px) brightness(0.35)" }}
-          >
-            <source src="/hero-bg.mp4" type="video/mp4" />
-          </video>
-        </div>
-        )}
-
-        <div className="absolute inset-0 bg-black/45" />
+        <div className="absolute inset-0 bg-black/62" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80" />
 
         {/* 3D background: perspective grid room + floating wireframe solids, swings with the mouse */}

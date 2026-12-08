@@ -88,11 +88,11 @@ export function Hero3D() {
       mk(octa(), -1.2, -0.4, 24, 1.1, 6),
     ].slice(0, small ? 4 : 6)
 
-    const host = canvas.parentElement
+    const art = canvas.parentElement?.querySelector<HTMLElement>("[data-hero-art]") ?? null
     let W = 0, H = 0, dpr = 1
     const size = () => {
       const r = canvas.getBoundingClientRect()
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       W = Math.max(1, r.width)
       H = Math.max(1, r.height)
       canvas.width = W * dpr
@@ -149,8 +149,8 @@ export function Hero3D() {
       if (!reduce && (Math.abs(cx - lpx) > 0.002 || Math.abs(cy - lpy) > 0.002)) {
         lpx = cx
         lpy = cy
-        host?.style.setProperty("--px", cx.toFixed(3))
-        host?.style.setProperty("--py", cy.toFixed(3))
+        // move the artwork layer directly (compositor-only transform, no style recalc of the subtree)
+        if (art) art.style.transform = `translate3d(${(-cx * 18).toFixed(1)}px, ${(-cy * 11).toFixed(1)}px, 0) scale(1.1)`
       }
       yaw = cx * 0.22
       pitch = cy * 0.12 - 0.02
@@ -169,7 +169,7 @@ export function Hero3D() {
         const tilt = r.tilt + (reduce ? 0 : Math.sin(t * 0.4 + r.a0) * 0.25)
         const ct = Math.cos(tilt), st = Math.sin(tilt)
         const ca = Math.cos(ang), sa = Math.sin(ang)
-        const N = 70
+        const N = 56
         let prevOk = false
         for (let i = 0; i <= N; i++) {
           const u = i / N // 0..1 along the stroke

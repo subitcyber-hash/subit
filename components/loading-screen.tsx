@@ -15,7 +15,7 @@ const CARDS = [
   { src: "/profile.jpg", label: "Creator", pos: "50% 25%" },
   { src: "/luffy.webp", label: "Anime", pos: "50% 40%" },
   { src: "/eren.webp", label: "Art", pos: "50% 35%" },
-  { src: "/hero-bg.webp", label: "Good vibes", pos: "50% 40%" },
+  { src: "/hero-bg-1920.webp", label: "Good vibes", pos: "50% 40%" },
 ]
 const TOTAL = CARDS.length + 1 // + wordmark card
 const STEP = 520 // ms each card stays
