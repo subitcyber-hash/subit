@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { Instagram, ChevronDown } from "lucide-react"
 import { OilButton } from "@/components/oil-button"
+import { SlashTitle } from "@/components/slash-title"
 import { useTypingAnimation } from "@/hooks/use-typing"
 
 const IG_URL = "https://instagram.com/subynxz" // main account
@@ -141,7 +142,7 @@ export function Hero() {
           className="mb-6 text-7xl font-bold tracking-tighter text-foreground sm:text-8xl md:text-9xl"
           style={{ textShadow: "0 0 60px rgba(255,255,255,0.25)" }}
         >
-          𝔖𝔘𝔅ℑ𝔗
+          <SlashTitle>𝔖𝔘𝔅ℑ𝔗</SlashTitle>
         </motion.h1>
 
         <Greeting />
