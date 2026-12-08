@@ -286,3 +286,48 @@ html { transition: --site-accent 0.35s ease; }
 .oil-goo {
   opacity: 0.95;
 }
+
+/* Glitch title: on mouse hover the letters tear into a red / white split with flicker, then settle. */
+.glitch { position: relative; display: inline-block; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .glitch::before,
+  .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    text-shadow: none;
+  }
+  .glitch::before { color: rgb(220, 38, 44); mix-blend-mode: screen; }
+  .glitch::after { color: #fff; mix-blend-mode: difference; }
+  .glitch:hover { animation: gl-main 0.9s steps(1, end) infinite; }
+  .glitch:hover::before { opacity: 1; animation: gl-r 0.9s steps(1, end) infinite; }
+  .glitch:hover::after { opacity: 0.85; animation: gl-w 0.9s steps(1, end) infinite; }
+}
+@keyframes gl-main {
+  0%, 100% { transform: none; }
+  12% { transform: translate(-2px, 1px) skewX(-3deg); }
+  14% { transform: none; }
+  47% { transform: translate(3px, -1px) skewX(4deg); }
+  49% { transform: none; }
+  78% { transform: translate(-1px, 0) skewX(-2deg); }
+  80% { transform: none; }
+}
+@keyframes gl-r {
+  0% { transform: translate(-4px, 0); clip-path: inset(10% 0 62% 0); }
+  15% { transform: translate(5px, 1px); clip-path: inset(48% 0 20% 0); }
+  30% { transform: translate(-6px, -1px); clip-path: inset(70% 0 4% 0); }
+  45% { transform: translate(4px, 0); clip-path: inset(22% 0 50% 0); }
+  60% { transform: translate(-3px, 1px); clip-path: inset(0 0 80% 0); }
+  75% { transform: translate(6px, 0); clip-path: inset(56% 0 14% 0); }
+  90% { transform: translate(-5px, 0); clip-path: inset(34% 0 38% 0); }
+}
+@keyframes gl-w {
+  0% { transform: translate(4px, 0); clip-path: inset(60% 0 12% 0); }
+  18% { transform: translate(-5px, 1px); clip-path: inset(8% 0 70% 0); }
+  36% { transform: translate(6px, 0); clip-path: inset(40% 0 34% 0); }
+  54% { transform: translate(-4px, -1px); clip-path: inset(76% 0 2% 0); }
+  72% { transform: translate(5px, 0); clip-path: inset(18% 0 56% 0); }
+  90% { transform: translate(-6px, 1px); clip-path: inset(50% 0 22% 0); }
+}

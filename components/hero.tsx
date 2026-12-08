@@ -5,49 +5,10 @@ import { motion } from "framer-motion"
 import { Instagram, ChevronDown } from "lucide-react"
 import { OilButton } from "@/components/oil-button"
 import { LiveStrip } from "@/components/live-strip"
-import { useTypingAnimation } from "@/hooks/use-typing"
 
 const IG_URL = "https://instagram.com/subynxz" // main account
 
 // Reduced to 6 particles
-
-// Isolated so the 10x/sec typing updates re-render only this span, not the whole hero
-function TypingText() {
-  const typedText = useTypingAnimation()
-  return (
-    <>
-      {typedText}<span className="animate-pulse">|</span>
-    </>
-  )
-}
-
-// Greets the visitor by THEIR local time. Computed after mount so server/client HTML match;
-// the space is reserved (fixed height) so nothing jumps when it appears.
-function greetingFor(hour: number) {
-  if (hour >= 5 && hour < 12) return { text: "Good morning", emoji: "☀️" }
-  if (hour >= 12 && hour < 17) return { text: "Good afternoon", emoji: "🌤️" }
-  if (hour >= 17 && hour < 21) return { text: "Good evening", emoji: "🌇" }
-  return { text: "Good night", emoji: "🌙" }
-}
-
-function Greeting() {
-  const [g, setG] = useState<{ text: string; emoji: string } | null>(null)
-  useEffect(() => {
-    const update = () => setG(greetingFor(new Date().getHours()))
-    update()
-    const id = window.setInterval(update, 60_000) // keeps up if the tab stays open past a boundary
-    return () => window.clearInterval(id)
-  }, [])
-  return (
-    <div className="mb-2 h-6 text-sm font-medium tracking-wide text-site-accent" aria-live="off">
-      {g && (
-        <motion.span initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4 }} className="inline-block">
-          {g.text}, welcome <span aria-hidden>{g.emoji}</span>
-        </motion.span>
-      )}
-    </div>
-  )
-}
 
 export function Hero() {
   const [mounted, setMounted] = useState(false)
@@ -176,16 +137,11 @@ export function Hero() {
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-6 text-7xl font-bold tracking-tighter text-foreground sm:text-8xl md:text-9xl"
+          className="mb-12 text-7xl font-bold tracking-tighter text-foreground sm:text-8xl md:text-9xl"
           style={{ textShadow: "0 0 60px rgba(255,255,255,0.25)" }}
         >
-          𝔖𝔘𝔅ℑ𝔗
+          <span className="glitch" data-text="𝔖𝔘𝔅ℑ𝔗">𝔖𝔘𝔅ℑ𝔗</span>
         </motion.h1>
-
-        <Greeting />
-        <p className="mb-10 text-lg text-white/50">
-          <TypingText />
-        </p>
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
