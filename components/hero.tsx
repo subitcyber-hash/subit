@@ -1,10 +1,9 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { motion } from "framer-motion"
 import { Instagram, ChevronDown } from "lucide-react"
 import { OilButton } from "@/components/oil-button"
-import { SlashTitle } from "@/components/slash-title"
 import { useTypingAnimation } from "@/hooks/use-typing"
 
 const IG_URL = "https://instagram.com/subynxz" // main account
@@ -72,8 +71,43 @@ export function Hero() {
     }
   }, [])
 
+  // Scroll-linked zoom: the artwork slowly pushes in and fades to dark as you scroll down, melting into the next section.
+  // Direct transform/opacity writes on two layers, once per frame, only while the hero is on screen.
+  const sectionRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const sec = sectionRef.current
+    if (!sec || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const art = sec.querySelector<HTMLElement>("[data-hero-art]")
+    const dark = sec.querySelector<HTMLElement>("[data-hero-dark]")
+    if (!art || !dark) return
+    let raf = 0
+    let visible = true
+    const update = () => {
+      raf = 0
+      const h = sec.offsetHeight || 1
+      const p = Math.max(0, Math.min(1, window.scrollY / h))
+      art.style.transform = `translate3d(0, ${(p * 70).toFixed(1)}px, 0) scale(${(1.1 + p * 0.4).toFixed(3)})`
+      dark.style.opacity = (p * 0.75).toFixed(3)
+    }
+    const onScroll = () => {
+      if (visible && !raf) raf = requestAnimationFrame(update)
+    }
+    const io = new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting
+      if (visible) onScroll()
+    })
+    io.observe(sec)
+    window.addEventListener("scroll", onScroll, { passive: true })
+    update()
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      io.disconnect()
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [])
+
   return (
-    <section id="home" className="relative flex min-h-screen items-center justify-center overflow-hidden">
+    <section ref={sectionRef} id="home" className="relative flex min-h-screen items-center justify-center overflow-hidden">
 
       {/* ── Background ── */}
       <div className="absolute inset-0">
@@ -93,6 +127,8 @@ export function Hero() {
         />
 
         <div className="absolute inset-0 bg-black/62" />
+        {/* darkens as you scroll away (see the scroll effect above) */}
+        <div data-hero-dark className="absolute inset-0 bg-black" style={{ opacity: 0 }} />
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80" />
 
 
@@ -142,7 +178,7 @@ export function Hero() {
           className="mb-6 text-7xl font-bold tracking-tighter text-foreground sm:text-8xl md:text-9xl"
           style={{ textShadow: "0 0 60px rgba(255,255,255,0.25)" }}
         >
-          <SlashTitle>𝔖𝔘𝔅ℑ𝔗</SlashTitle>
+          𝔖𝔘𝔅ℑ𝔗
         </motion.h1>
 
         <Greeting />
