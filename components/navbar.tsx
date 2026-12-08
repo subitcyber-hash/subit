@@ -215,7 +215,7 @@ export function Navbar() {
                 style={{ borderTop: "1px solid rgba(255,255,255,0.12)" }}
               >
                 <p className="text-[10px] uppercase tracking-[0.3em] text-foreground/45">
-                  Creator · Artist · Meme Lord
+                  Coding · Web Design · Editing · Graphics
                 </p>
               </div>
             </motion.div>

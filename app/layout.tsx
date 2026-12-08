@@ -32,17 +32,17 @@ export const metadata: Metadata = {
 
   // Tab title — shows in Google search results
   title: {
-    default: 'SUBIT | Creator & Meme Lord',
+    default: 'SUBIT | Coder, Web Designer, Video Editor & Graphic Designer',
     template: '%s | SUBIT',
   },
 
   // Meta description — shown under title in Google
-  description: `SUBIT is ${ageArticle()} ${ageYears()}-year-old meme creator and aspiring artist from Barishal, Bangladesh. Aesthetic, chill content on Instagram and TikTok. Memes, Art & Good Vibes Only.`,
+  description: `SUBIT is ${ageArticle()} ${ageYears()}-year-old developer and creative from Barishal, Bangladesh. Coding, web design, video editing and graphic design.`,
 
   // Keywords (less important for Google now but still useful)
   keywords: [
-    'SUBIT', 'subit', 'subynxz', 'meme creator', 'meme lord',
-    'aesthetic memes', 'anime memes', 'Bangladesh creator',
+    'SUBIT', 'subit', 'subynxz', 'web designer', 'web developer', 'video editor',
+    'graphic designer', 'Bangladesh developer',
     'content creator', 'artist', 'portfolio', 'TikTok', 'Instagram',
   ],
 
@@ -78,8 +78,8 @@ export const metadata: Metadata = {
 
   // Open Graph — how your site looks when shared on Facebook, Discord, WhatsApp
   openGraph: {
-    title: 'SUBIT | Creator & Meme Lord',
-    description: `Memes, Art & Good Vibes Only. ${ageYears()}-year-old creator from Bangladesh.`,
+    title: 'SUBIT | Coder, Web Designer, Video Editor & Graphic Designer',
+    description: `Coding, web design, video editing & graphic design. ${ageYears()}-year-old creator from Bangladesh.`,
     url: 'https://subit.site',
     siteName: 'SUBIT',
     locale: 'en_US',
@@ -90,7 +90,7 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         type: 'image/jpeg',
-        alt: 'SUBIT - Creator, Artist & Meme Lord. Memes, art and good vibes only.',
+        alt: 'SUBIT - Coding, web design, video editing and graphic design.',
       },
     ],
   },
@@ -98,8 +98,8 @@ export const metadata: Metadata = {
   // Twitter/X card — how your site looks when shared on Twitter
   twitter: {
     card: 'summary_large_image',
-    title: 'SUBIT | Creator & Meme Lord',
-    description: `Memes, Art & Good Vibes Only. ${ageYears()}-year-old creator from Bangladesh.`,
+    title: 'SUBIT | Coder, Web Designer, Video Editor & Graphic Designer',
+    description: `Coding, web design, video editing & graphic design. ${ageYears()}-year-old creator from Bangladesh.`,
     creator: '@Fuegoweb3',
     images: ['/og.jpg'],
   },

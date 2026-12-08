@@ -139,7 +139,7 @@ export function Hero() {
           className="mb-6 flex justify-center"
         >
           <span className="glass-light rounded-full px-4 py-1.5 text-xs font-medium uppercase tracking-[0.2em] text-white/60">
-            Coder · Editor · Meme Lord
+            Coding · Web Design · Video Editing · Graphic Design
           </span>
         </motion.div>
 

@@ -9,7 +9,7 @@ import { ageYears } from "./age"
 export const FACTS: string[] = [
   `Subit is ${ageYears()} years old (born 27 May 2008) and is in HSC.`,
   "He's into technology, web design and exploring the internet, and is learning web dev (Next.js, Tailwind, Framer Motion) and cybersecurity.",
-  "He makes meme content (Instagram, TikTok), short-form edits (CapCut, Alight Motion), anime/aesthetic art and posters (Canva).",
+  "His work: coding, web design, video editing (CapCut, Alight Motion) and graphic design (posters and art in Canva).",
   "Interests: anime, music, gaming (COD, Minecraft, Elden Ring), football (Argentina, Barcelona).",
   "Based in Bangladesh. This portfolio is built with Next.js and open source at github.com/subitcyber-hash/subit.",
   "Contact: email subitfuego@subit.site, the contact form on the site, Instagram @subynxz (main) and @zexqvi, TikTok @subynx, X @Fuegoweb3, Telegram @SubitFuego, WhatsApp via the site.",

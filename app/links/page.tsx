@@ -54,8 +54,8 @@ export default function LinksPage() {
             <Image src="/profile.jpg" alt="SUBIT" width={224} height={224} priority className="h-full w-full object-cover" />
           </div>
           <h1 className="text-4xl font-bold tracking-tight text-foreground">SUBIT</h1>
-          <p className="mt-2 text-xs uppercase tracking-[0.22em] text-white/55">Creator · Artist · Meme Lord</p>
-          <p className="mt-3 text-sm text-white/60">Memes, art &amp; good vibes only.</p>
+          <p className="mt-2 text-xs uppercase tracking-[0.22em] text-white/55">Coding · Web Design · Video Editing · Graphic Design</p>
+          <p className="mt-3 text-sm text-white/60">Coding, web design, video editing &amp; graphic design.</p>
         </header>
 
         <ul className="flex flex-col gap-3">

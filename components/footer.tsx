@@ -84,7 +84,7 @@ export function Footer() {
             <p className="mb-6 text-sm text-muted-foreground">
               Creator • Designer • Digital Builder
               <br />
-              Memes, Art & Good Vibes Only.
+              Coding, Web Design, Video Editing & Graphic Design.
             </p>
             <AccentSwitcher />
             <div className="mt-4"><SfxToggle /></div>
