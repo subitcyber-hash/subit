@@ -14,6 +14,7 @@ const MAX_PULL = 54 // px: furthest the string tip travels from the edge
 export function OilButton({ href, children }: { href: string; children: React.ReactNode }) {
   const wrap = useRef<HTMLDivElement>(null)
   const blobs = useRef<(HTMLSpanElement | null)[]>([])
+  const goo = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     if (!window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) return
@@ -41,6 +42,9 @@ export function OilButton({ href, children }: { href: string; children: React.Re
         const bl = blobs.current[i]
         if (bl) bl.style.transform = `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px)`
       })
+      // the goo layer only exists while the string is out — idle, it is hidden so no edge/fringe is ever painted
+      const active = busy || edge.reach > 0.5
+      if (goo.current) goo.current.style.visibility = active ? "visible" : "hidden"
       if (busy) raf = requestAnimationFrame(tick)
     }
     const kick = () => {
@@ -94,13 +98,13 @@ export function OilButton({ href, children }: { href: string; children: React.Re
       <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
         <defs>
           <filter id="oil-goo" x="-60%" y="-120%" width="220%" height="340%" colorInterpolationFilters="sRGB">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b" />
-            <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" />
+            <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b" />
+            <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -7" />
           </filter>
         </defs>
       </svg>
-      <span aria-hidden="true" className="oil-goo pointer-events-none absolute inset-0" style={{ filter: "url(#oil-goo)" }}>
-        <span className="oil-pill absolute inset-0 rounded-full" />
+      <span aria-hidden="true" ref={goo} className="oil-goo pointer-events-none absolute inset-0" style={{ filter: "url(#oil-goo)", visibility: "hidden" }}>
+        <span className="oil-pill absolute inset-[3px] rounded-full" />
         {[20, 24, 26, 26].map((s, i) => (
           <span
             key={i}
