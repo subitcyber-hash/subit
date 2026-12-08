@@ -85,8 +85,11 @@ export function Hero() {
             backgroundImage: "url('/hero-bg.webp')",
             backgroundSize: "cover",
             backgroundPosition: "center",
-            filter: "blur(4px) brightness(0.35)",
-            transform: "scale(1.08)",
+            filter: "blur(3px) brightness(0.5) contrast(1.05)",
+            // 3D depth: the artwork tilts and slides against the mouse (--px/--py come from <Hero3D />)
+            transform:
+              "perspective(1400px) rotateY(calc(var(--px, 0) * 2.2deg)) rotateX(calc(var(--py, 0) * -1.6deg)) translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -10px), 0) scale(1.14)",
+            willChange: "transform",
           }}
         />
 
@@ -103,7 +106,7 @@ export function Hero() {
         </div>
         )}
 
-        <div className="absolute inset-0 bg-black/60" />
+        <div className="absolute inset-0 bg-black/45" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80" />
 
         {/* 3D background: perspective grid room + floating wireframe solids, swings with the mouse */}
