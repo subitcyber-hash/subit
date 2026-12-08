@@ -230,3 +230,50 @@ html { transition: --site-accent 0.35s ease; }
   }
 }
 
+
+/* Oil-slick button (hero Instagram). The sheen wakes up near the edge and follows the cursor (see hover-fx.tsx --ox/--oy/--oa). */
+.oil-btn {
+  --oa: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(0, 0, 0, 0.35) 100%), #0c0c10;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -8px 14px rgba(0, 0, 0, 0.45), 0 8px 24px -8px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+/* slow drifting rainbow oil film, always faintly alive */
+.oil-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, #ff3cac, #784ba0 18%, #2b86c5 36%, #00e5c0 54%, #f9f871 72%, #ff3cac 90%);
+  background-size: 300% 100%;
+  opacity: calc(0.14 + var(--oa) * 0.5);
+  mix-blend-mode: screen;
+  animation: oil-flow 7s linear infinite;
+  -webkit-mask-image: radial-gradient(130px circle at var(--ox, 50%) var(--oy, 50%), #000 0%, rgba(0, 0, 0, calc(0.25 + var(--oa) * 0.7)) 55%, rgba(0, 0, 0, 0.18) 100%);
+  mask-image: radial-gradient(130px circle at var(--ox, 50%) var(--oy, 50%), #000 0%, rgba(0, 0, 0, calc(0.25 + var(--oa) * 0.7)) 55%, rgba(0, 0, 0, 0.18) 100%);
+}
+/* glossy highlight blob under the cursor */
+.oil-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(70px circle at var(--ox, 50%) var(--oy, 50%), rgba(255, 255, 255, 0.55), transparent 70%);
+  opacity: calc(var(--oa) * 0.9);
+  pointer-events: none;
+}
+.oil-btn:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -8px 14px rgba(0, 0, 0, 0.4), 0 10px 30px -8px color-mix(in srgb, var(--site-accent) 55%, transparent);
+}
+@keyframes oil-flow {
+  to { background-position: 300% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oil-btn::before { animation: none; }
+}

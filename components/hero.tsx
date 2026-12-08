@@ -168,14 +168,15 @@ export function Hero() {
           <motion.a
             href={IG_URL}
             data-magnetic
+            data-oil
             target="_blank"
             rel="noopener noreferrer"
-            className="glass-light flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-white/80 transition-colors duration-100 hover:bg-white/10 hover:text-site-accent"
+            className="oil-btn flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-medium text-white"
             whileHover={{ scale: 1.06, y: -2 }}
             whileTap={{ scale: 0.95 }}
           >
-            <Instagram size={18} />
-            Instagram
+            <Instagram size={18} className="relative z-10" />
+            <span className="relative z-10">Instagram</span>
           </motion.a>
         </motion.div>
       </div>

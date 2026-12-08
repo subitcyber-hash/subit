@@ -47,11 +47,28 @@ export function HoverFx() {
       }
     }
 
+    // data-oil: a liquid sheen that starts waking up as the cursor nears the element's edge and follows it across.
+    const OIL_RANGE = 70 // px around the element
+    const oil = () => {
+      if (!ev) return
+      document.querySelectorAll<HTMLElement>("[data-oil]").forEach((el) => {
+        const r = el.getBoundingClientRect()
+        const dx = Math.max(r.left - ev!.clientX, 0, ev!.clientX - r.right)
+        const dy = Math.max(r.top - ev!.clientY, 0, ev!.clientY - r.bottom)
+        const near = Math.max(0, 1 - Math.hypot(dx, dy) / OIL_RANGE)
+        el.style.setProperty("--ox", `${(ev!.clientX - r.left).toFixed(0)}px`)
+        el.style.setProperty("--oy", `${(ev!.clientY - r.top).toFixed(0)}px`)
+        el.style.setProperty("--oa", near.toFixed(3))
+      })
+    }
+    const oilOff = () => document.querySelectorAll<HTMLElement>("[data-oil]").forEach((el) => el.style.setProperty("--oa", "0"))
+
     const onMove = (e: PointerEvent) => {
       ev = e
-      if (!raf) raf = requestAnimationFrame(apply)
+      if (!raf) raf = requestAnimationFrame(() => { apply(); oil() })
     }
     const onLeave = () => {
+      oilOff()
       ev = null
       reset(active)
       active = null
