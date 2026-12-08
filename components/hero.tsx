@@ -147,7 +147,7 @@ export function Hero() {
           className="mb-3 text-7xl font-bold tracking-tighter text-foreground sm:text-8xl md:text-9xl"
           style={{ textShadow: "0 0 60px rgba(255,255,255,0.25)" }}
         >
-          <span className="glitch" data-text="𝔖𝔘𝔅ℑ𝔗">𝔖𝔘𝔅ℑ𝔗</span>
+          <span className="ink"><span className="ink-t">𝔖𝔘𝔅ℑ𝔗</span></span>
         </motion.h1>
 
         {/* red ink brush stroke that draws itself under the title */}

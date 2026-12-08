@@ -287,51 +287,6 @@ html { transition: --site-accent 0.35s ease; }
   opacity: 0.95;
 }
 
-/* Glitch title: on mouse hover the letters tear into a red / white split with flicker, then settle. */
-.glitch { position: relative; display: inline-block; }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .glitch::before,
-  .glitch::after {
-    content: attr(data-text);
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    pointer-events: none;
-    text-shadow: none;
-  }
-  .glitch::before { color: rgb(220, 38, 44); mix-blend-mode: screen; }
-  .glitch::after { color: #fff; mix-blend-mode: difference; }
-  .glitch:hover { animation: gl-main 0.9s steps(1, end) infinite; }
-  .glitch:hover::before { opacity: 1; animation: gl-r 0.9s steps(1, end) infinite; }
-  .glitch:hover::after { opacity: 0.85; animation: gl-w 0.9s steps(1, end) infinite; }
-}
-@keyframes gl-main {
-  0%, 100% { transform: none; }
-  12% { transform: translate(-2px, 1px) skewX(-3deg); }
-  14% { transform: none; }
-  47% { transform: translate(3px, -1px) skewX(4deg); }
-  49% { transform: none; }
-  78% { transform: translate(-1px, 0) skewX(-2deg); }
-  80% { transform: none; }
-}
-@keyframes gl-r {
-  0% { transform: translate(-4px, 0); clip-path: inset(10% 0 62% 0); }
-  15% { transform: translate(5px, 1px); clip-path: inset(48% 0 20% 0); }
-  30% { transform: translate(-6px, -1px); clip-path: inset(70% 0 4% 0); }
-  45% { transform: translate(4px, 0); clip-path: inset(22% 0 50% 0); }
-  60% { transform: translate(-3px, 1px); clip-path: inset(0 0 80% 0); }
-  75% { transform: translate(6px, 0); clip-path: inset(56% 0 14% 0); }
-  90% { transform: translate(-5px, 0); clip-path: inset(34% 0 38% 0); }
-}
-@keyframes gl-w {
-  0% { transform: translate(4px, 0); clip-path: inset(60% 0 12% 0); }
-  18% { transform: translate(-5px, 1px); clip-path: inset(8% 0 70% 0); }
-  36% { transform: translate(6px, 0); clip-path: inset(40% 0 34% 0); }
-  54% { transform: translate(-4px, -1px); clip-path: inset(76% 0 2% 0); }
-  72% { transform: translate(5px, 0); clip-path: inset(18% 0 56% 0); }
-  90% { transform: translate(-6px, 1px); clip-path: inset(50% 0 22% 0); }
-}
-
 /* Hero extras: brush stroke, corner brackets, vertical captions */
 .hero-brush path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hero-brush 1.1s cubic-bezier(.6, .1, .2, 1) 1s forwards; }
 .hero-brush path:nth-child(2) { animation-delay: 1.35s; }
@@ -349,4 +304,33 @@ html { transition: --site-accent 0.35s ease; }
 @media (prefers-reduced-motion: reduce) {
   .hero-brush path { animation: none; stroke-dashoffset: 0; }
   .hero-frame { animation: none; opacity: 1; }
+}
+
+/* Ink-reveal title: a red brush wipe sweeps across; the letters come out from under it like wet ink, then settle. */
+.ink { position: relative; display: inline-block; }
+.ink-t { display: inline-block; animation: ink-text 1.5s cubic-bezier(.3, .6, .2, 1) 0.35s both; }
+.ink::before {
+  content: "";
+  position: absolute;
+  inset: 6% -6%;
+  background: linear-gradient(90deg, #8f0f14, #d3252b 55%, #8f0f14);
+  clip-path: polygon(0 6%, 99% 0, 100% 94%, 1% 100%);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  animation: ink-wipe 1.1s cubic-bezier(.7, 0, .2, 1) 0.35s both;
+}
+@keyframes ink-wipe {
+  0% { transform: scaleX(0); transform-origin: 0 50%; }
+  45% { transform: scaleX(1); transform-origin: 0 50%; }
+  46% { transform: scaleX(1); transform-origin: 100% 50%; }
+  100% { transform: scaleX(0); transform-origin: 100% 50%; }
+}
+@keyframes ink-text {
+  0%, 38% { opacity: 0; filter: blur(8px); letter-spacing: 0.08em; }
+  100% { opacity: 1; filter: blur(0); letter-spacing: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-t, .ink::before { animation: none; }
+  .ink::before { display: none; }
 }
