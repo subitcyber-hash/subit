@@ -119,6 +119,13 @@ export function Hero() {
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-2/5 bg-gradient-to-b from-transparent via-background/70 to-background"
       />
 
+      {/* cinematic frame: corner brackets + vertical Japanese caption (decoration only) */}
+      <div className="hero-frame pointer-events-none absolute inset-6 z-[6] hidden sm:block" aria-hidden="true">
+        <i className="hf-c hf-tl" /><i className="hf-c hf-tr" /><i className="hf-c hf-bl" /><i className="hf-c hf-br" />
+        <span className="hf-side hf-left">放浪 · WANDERER</span>
+        <span className="hf-side hf-right">SUBIT · 2026</span>
+      </div>
+
       {/* ── Main Content ── */}
       <div key={ready ? "in" : "pre"} className="relative z-10 mx-auto max-w-7xl px-6 text-center">
 
@@ -137,11 +144,17 @@ export function Hero() {
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-12 text-7xl font-bold tracking-tighter text-foreground sm:text-8xl md:text-9xl"
+          className="mb-3 text-7xl font-bold tracking-tighter text-foreground sm:text-8xl md:text-9xl"
           style={{ textShadow: "0 0 60px rgba(255,255,255,0.25)" }}
         >
           <span className="glitch" data-text="𝔖𝔘𝔅ℑ𝔗">𝔖𝔘𝔅ℑ𝔗</span>
         </motion.h1>
+
+        {/* red ink brush stroke that draws itself under the title */}
+        <svg className="hero-brush mx-auto mb-10 block" viewBox="0 0 420 22" width="min(62vw, 420px)" height="auto" aria-hidden="true" focusable="false">
+          <path pathLength="1" d="M6 13 C 70 5, 150 17, 230 9 S 360 12, 414 7" fill="none" stroke="rgb(205,32,38)" strokeWidth="5" strokeLinecap="round" />
+          <path pathLength="1" d="M40 17 C 120 11, 200 19, 300 13" fill="none" stroke="rgba(205,32,38,0.55)" strokeWidth="2" strokeLinecap="round" />
+        </svg>
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
