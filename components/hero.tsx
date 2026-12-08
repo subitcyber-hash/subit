@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react"
 import { motion } from "framer-motion"
 import { Instagram, ChevronDown } from "lucide-react"
 import { OilButton } from "@/components/oil-button"
+import { LiveStrip } from "@/components/live-strip"
 import { useTypingAnimation } from "@/hooks/use-typing"
 
 const IG_URL = "https://instagram.com/subynxz" // main account
@@ -197,6 +198,15 @@ export function Hero() {
             <Instagram size={18} className="relative z-10" />
             <span className="relative z-10">Instagram</span>
           </OilButton>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 1.0 }}
+          className="mt-6 flex justify-center"
+        >
+          <LiveStrip />
         </motion.div>
       </div>
 

@@ -58,6 +58,13 @@ export function MusicPlayer() {
 
   const current = PLAYLIST[currentIndex]
 
+  // Tell the rest of the site what is playing (the hero's live strip listens to this)
+  useEffect(() => {
+    const detail = { title: current.title, artist: current.artist, playing: isPlaying, muted: isMuted }
+    ;(window as unknown as { __subitTrack?: unknown }).__subitTrack = detail
+    window.dispatchEvent(new CustomEvent("subit:track", { detail }))
+  }, [current, isPlaying, isMuted])
+
   // Click outside to close
   useEffect(() => {
     if (!expanded) return
