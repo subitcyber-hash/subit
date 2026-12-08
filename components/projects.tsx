@@ -1,7 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { ArrowUpRight, Code2, Instagram, Palette, Video, Github } from "lucide-react"
+import { ArrowUpRight, Code2, Globe, Palette, Video, Github } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 type Project = {
@@ -26,13 +26,11 @@ const PROJECTS: Project[] = [
     linkLabel: "View code",
   },
   {
-    title: "Meme Page",
+    title: "Web Design",
     description:
-      "Aesthetic, chill meme content posted daily to Instagram and TikTok for a growing community.",
-    icon: Instagram,
-    tags: ["Memes", "Instagram", "TikTok"],
-    href: "https://instagram.com/subynxz",
-    linkLabel: "Visit page",
+      "Clean, modern and animated websites and landing pages, designed and coded from scratch.",
+    icon: Globe,
+    tags: ["UI Design", "Responsive", "Animations"],
   },
   {
     title: "Edits & Motion",

@@ -376,7 +376,7 @@ export function runCommand(input: string, now: Date = new Date()): CommandResult
         lines: [
           text("Projects:", "accent"),
           row("subit.site", "this portfolio — Next.js, Tailwind, Framer Motion", "https://github.com/subitcyber-hash/subit"),
-          row("meme page", "chill meme content on Instagram & TikTok", "https://instagram.com/subynxz"),
+          row("web design", "clean, modern, animated websites and landing pages"),
           row("edits & motion", "short-form edits in CapCut and Alight Motion"),
           row("art & graphics", "anime and aesthetic artwork, posters in Canva"),
           blank,
