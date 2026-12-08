@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { Instagram, ChevronDown } from "lucide-react"
+import { OilButton } from "@/components/oil-button"
 import { useTypingAnimation } from "@/hooks/use-typing"
 
 const IG_URL = "https://instagram.com/subynxz" // main account
@@ -165,19 +166,10 @@ export function Hero() {
           className="flex flex-wrap items-center justify-center gap-4"
         >
           {/* Instagram (main account) */}
-          <motion.a
-            href={IG_URL}
-            data-magnetic
-            data-oil
-            target="_blank"
-            rel="noopener noreferrer"
-            className="oil-btn flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-medium text-white"
-            whileHover={{ scale: 1.06, y: -2 }}
-            whileTap={{ scale: 0.95 }}
-          >
+          <OilButton href={IG_URL}>
             <Instagram size={18} className="relative z-10" />
             <span className="relative z-10">Instagram</span>
-          </motion.a>
+          </OilButton>
         </motion.div>
       </div>
 
