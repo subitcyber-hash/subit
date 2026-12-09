@@ -32,7 +32,7 @@ const tools = [
 // Tilt3D: the child tilts toward the cursor in real 3D (perspective + preserve-3d) and a glare follows the pointer.
 // Anything inside with className "t3-pop" / "t3-pop-lg" floats above the surface (translateZ) for depth.
 // Mouse only; touch devices just get the scroll-in flip (Reveal3D).
-function Tilt3D({ children, className = "", max = 9, glare = true }: { children: React.ReactNode; className?: string; max?: number; glare?: boolean }) {
+function Tilt3D({ children, className = "", max = 9, glare = true, radius = 16 }: { children: React.ReactNode; className?: string; max?: number; glare?: boolean; radius?: number }) {
   const outer = useRef<HTMLDivElement>(null)
   const inner = useRef<HTMLDivElement>(null)
   const shine = useRef<HTMLDivElement>(null)
@@ -74,7 +74,7 @@ function Tilt3D({ children, className = "", max = 9, glare = true }: { children:
     <div ref={outer} className={className} style={{ perspective: 900 }} onPointerMove={move} onPointerLeave={leave}>
       <div ref={inner} className="relative h-full" style={{ transformStyle: "preserve-3d", willChange: "transform" }}>
         {children}
-        {glare && <div ref={shine} className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300" style={{ transform: "translateZ(1px)" }} />}
+        {glare && <div ref={shine} className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300" style={{ transform: "translateZ(1px)", borderRadius: radius }} />}
       </div>
     </div>
   )
@@ -174,7 +174,7 @@ export function About() {
           >
             {/* Flip Card (tilts in 3D toward the cursor; flips on click) */}
             <Reveal3D>
-              <Tilt3D max={7}>
+              <Tilt3D max={7} radius={24}>
                 <FlipCard />
               </Tilt3D>
             </Reveal3D>
@@ -182,7 +182,7 @@ export function About() {
             {/* Stats Grid */}
             <div className="grid grid-cols-2 gap-4">
               <Reveal3D i={0}>
-                <Tilt3D max={12}>
+                <Tilt3D max={12} radius={16}>
                   <div className="glass-light rounded-2xl p-4 text-center" style={{ transformStyle: "preserve-3d" }}>
                     <div className="t3-pop-lg"><AgeCounter /></div>
                   </div>
@@ -190,7 +190,7 @@ export function About() {
               </Reveal3D>
               {stats.map((stat, i) => (
                 <Reveal3D key={stat.label} i={i + 1}>
-                  <Tilt3D max={12}>
+                  <Tilt3D max={12} radius={16}>
                     <div className="glass-light rounded-2xl p-4 text-center" style={{ transformStyle: "preserve-3d" }}>
                       <div className="t3-pop-lg text-2xl font-bold text-foreground">{stat.value}</div>
                       <div className="t3-pop text-sm text-muted-foreground">{stat.label}</div>
@@ -261,7 +261,7 @@ export function About() {
             <div className="grid gap-3 sm:grid-cols-2">
               {personalSkills.map((skill, i) => (
                 <Reveal3D key={skill.label} i={i}>
-                  <Tilt3D max={10}>
+                  <Tilt3D max={10} radius={12}>
                     <div className="glass-light group flex items-start gap-4 rounded-xl p-4" style={{ transformStyle: "preserve-3d" }}>
                       <div className="t3-pop-lg rounded-lg bg-foreground/5 p-2 transition-colors group-hover:bg-foreground/10">
                         <skill.icon size={20} className="text-site-accent" />
