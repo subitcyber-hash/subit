@@ -67,6 +67,27 @@ const ArrowIcon = () => (
   </svg>
 )
 
+// Plain-language reason (codes come from the server, never contain secrets)
+function errorText(reason?: string) {
+  switch (reason) {
+    case "lastfm_10":
+    case "lastfm_26":
+      return "Last.fm rejected the API key (check LASTFM_API_KEY)."
+    case "lastfm_6":
+      return "Last.fm can't find that username (check LASTFM_USERNAME)."
+    case "lastfm_17":
+      return "Listening history is private on Last.fm — untick “Hide recent listening”."
+    case "lastfm_29":
+      return "Last.fm rate limit — trying again soon."
+    case "network":
+      return "Couldn't reach Last.fm from the server — trying again soon."
+    case "client":
+      return "Couldn't load the music feed — check your connection."
+    default:
+      return reason ? `Last.fm error (${reason}) — trying again soon.` : "Couldn't reach Last.fm right now."
+  }
+}
+
 export function NowPlaying() {
   const [data, setData] = useState<Data | null>(null)
   const [imgFailed, setImgFailed] = useState(false)
@@ -83,7 +104,7 @@ export function NowPlaying() {
       setData((await res.json()) as Data)
     } catch {
       // Keep showing the last good track on a transient failure.
-      setData((prev) => (prev && prev.status !== "error" ? prev : { status: "error" }))
+      setData((prev) => (prev && prev.status !== "error" ? prev : { status: "error", reason: "client" }))
     } finally {
       inFlight.current = false
     }
@@ -174,7 +195,7 @@ export function NowPlaying() {
                 <>
                   <p className="np-title">{data.status === "error" ? "Music is unavailable" : "Nothing played yet"}</p>
                   <p className="np-artist" style={{ whiteSpace: "normal" }}>
-                    {data.status === "error" ? "Couldn't reach Last.fm right now." : "Check back once I press play."}
+                    {data.status === "error" ? errorText(data.reason) : "Check back once I press play."}
                   </p>
                 </>
               )}
