@@ -37,24 +37,33 @@ export function LoadingScreen() {
   const barRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const [reduced, setReduced] = useState(false)
-  const pageReady = useRef(false)
 
-  const reveal = useCallback(
-    (fast = false) => {
-      setPhase((p) => (p === "cards" ? "reveal" : p))
-      window.setTimeout(announceLoaded, fast ? 120 : 380)
-      const el = rootRef.current
-      if (!el) return setPhase("done")
-      el.animate(
-        [
-          { opacity: 1, transform: "scale(1)" },
-          { opacity: 0, transform: "scale(1.06)" },
-        ],
-        { duration: (fast ? 0.5 : REVEAL) * 1000, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" },
-      ).onfinish = () => setPhase("done")
-    },
-    [],
-  )
+  // everything that is still running (so skipping can stop it cleanly)
+  const started = useRef(false) // the exit has begun — never run it twice
+  const timers = useRef<number[]>([])
+  const stopProgress = useRef<() => void>(() => {})
+
+  const reveal = useCallback((fast = false) => {
+    if (started.current) return
+    started.current = true
+    timers.current.forEach((t) => window.clearTimeout(t))
+    timers.current = []
+    stopProgress.current()
+    if (pctRef.current) pctRef.current.textContent = "100%"
+    if (barRef.current) barRef.current.style.transform = "scaleX(1)"
+    setPhase("reveal")
+    window.setTimeout(announceLoaded, fast ? 120 : 380)
+    const el = rootRef.current
+    if (!el) return setPhase("done")
+    el.style.pointerEvents = "none" // never block clicks while it fades out
+    el.animate(
+      [
+        { opacity: 1, transform: "scale(1)" },
+        { opacity: 0, transform: "scale(1.06)" },
+      ],
+      { duration: (fast ? 0.5 : REVEAL) * 1000, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" },
+    ).onfinish = () => setPhase("done")
+  }, [])
 
   // lock scroll while the loader is up
   useEffect(() => {
@@ -62,8 +71,18 @@ export function LoadingScreen() {
     const el = document.documentElement
     const prev = el.style.overflow
     el.style.overflow = "hidden"
+    const stop = (e: Event) => e.preventDefault()
+    const stopKeys = (e: KeyboardEvent) => {
+      if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "End", "Home"].includes(e.key)) e.preventDefault()
+    }
+    window.addEventListener("wheel", stop, { passive: false })
+    window.addEventListener("touchmove", stop, { passive: false })
+    window.addEventListener("keydown", stopKeys)
     return () => {
       el.style.overflow = prev
+      window.removeEventListener("wheel", stop)
+      window.removeEventListener("touchmove", stop)
+      window.removeEventListener("keydown", stopKeys)
     }
   }, [pathname, phase])
 
@@ -71,15 +90,7 @@ export function LoadingScreen() {
     if (pathname !== "/") return
     const rm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
     setReduced(rm)
-
-    // warm the images so cards never pop in
-    CARDS.forEach((c) => {
-      const im = new window.Image()
-      im.src = c.src
-    })
-    const markReady = () => (pageReady.current = true)
-    if (document.readyState === "complete") markReady()
-    else window.addEventListener("load", markReady, { once: true })
+    started.current = false
 
     if (rm) {
       const t = window.setTimeout(() => {
@@ -89,30 +100,63 @@ export function LoadingScreen() {
       return () => window.clearTimeout(t)
     }
 
-    const total = STEP * TOTAL
-    const prog = animate(0, 100, { duration: total / 1000, ease: "easeInOut", onUpdate: (v) => {
-        if (pctRef.current) pctRef.current.textContent = `${Math.round(v)}%`
-        if (barRef.current) barRef.current.style.transform = `scaleX(${v / 100})`
-      },
+    let cancelled = false
+    const later = (fn: () => void, ms: number) => {
+      const t = window.setTimeout(fn, ms)
+      timers.current.push(t)
+    }
+
+    // 1) load + decode every card image; none may pop in half-loaded
+    const loaded = CARDS.map(
+      (c) =>
+        new Promise<void>((res) => {
+          const im = new window.Image()
+          im.onload = () => (im.decode ? im.decode().catch(() => {}).then(() => res()) : res())
+          im.onerror = () => res()
+          im.src = c.src
+        }),
+    )
+    const pageLoaded = new Promise<void>((res) => {
+      if (document.readyState === "complete") res()
+      else window.addEventListener("load", () => res(), { once: true })
     })
-    let i = 0
-    const tick = window.setInterval(() => {
-      i++
-      if (i < TOTAL) return setIdx(i)
-      // all cards shown → wait (max 2.5s) for the page itself, then reveal
-      window.clearInterval(tick)
-      const started = Date.now()
-      const wait = window.setInterval(() => {
-        if (pageReady.current || Date.now() - started > 2500) {
-          window.clearInterval(wait)
-          reveal()
+    const cap = (p: Promise<unknown>, ms: number) => Promise.race([p, new Promise((r) => setTimeout(r, ms))])
+
+    // 2) start the show once the FIRST card is ready (max 1.2 s), then step through the cards
+    cap(loaded[0], 1200).then(() => {
+      if (cancelled || started.current) return
+      const total = STEP * TOTAL
+      const prog = animate(0, 100, {
+        duration: total / 1000,
+        ease: "easeInOut",
+        onUpdate: (v) => {
+          if (pctRef.current) pctRef.current.textContent = `${Math.round(v)}%`
+          if (barRef.current) barRef.current.style.transform = `scaleX(${v / 100})`
+        },
+      })
+      stopProgress.current = () => prog.stop()
+
+      let i = 0
+      const step = () => {
+        if (cancelled || started.current) return
+        i++
+        if (i < TOTAL) {
+          setIdx(i)
+          return later(step, STEP)
         }
-      }, 80)
-    }, STEP)
+        // 3) last card shown → wait (max 2.5 s) for the remaining images + the page itself, then open
+        cap(Promise.all([...loaded, pageLoaded]), 2500).then(() => {
+          if (!cancelled) later(() => reveal(), 250)
+        })
+      }
+      later(step, STEP)
+    })
 
     return () => {
-      prog.stop()
-      window.clearInterval(tick)
+      cancelled = true
+      timers.current.forEach((t) => window.clearTimeout(t))
+      timers.current = []
+      stopProgress.current()
     }
   }, [pathname, reveal])
 
