@@ -130,7 +130,17 @@ export function Hero() {
       </div>
 
       {/* ── Main Content ── */}
-      <div key={ready ? "in" : "pre"} className="relative z-10 mx-auto max-w-7xl px-6 text-center">
+      {/* No-JS: never leave the hero hidden */}
+      <noscript>
+        <style>{`.hero-pre{visibility:visible!important}`}</style>
+      </noscript>
+      {/* Hidden (but in the HTML, for SEO) while the loader is up; the key change then mounts it fresh so its
+          entrance animations play ONCE, exactly when the loader opens — not once behind the loader and again after. */}
+      <div
+        key={ready ? "in" : "pre"}
+        className={`${ready ? "" : "hero-pre "}relative z-10 mx-auto max-w-7xl px-6 text-center`}
+        style={{ visibility: ready ? "visible" : "hidden" }}
+      >
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
