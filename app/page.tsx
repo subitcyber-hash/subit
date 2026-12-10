@@ -3,6 +3,7 @@
 import { Navbar } from "@/components/navbar"
 import { Hero } from "@/components/hero"
 import { About } from "@/components/about"
+import { SkillsChart } from "@/components/skills-chart"
 import { Projects } from "@/components/projects"
 import { Socials } from "@/components/socials"
 import { Terminal } from "@/components/terminal"
@@ -15,6 +16,7 @@ export default function Home() {
       <Navbar />
       <Hero />
       <About />
+      <SkillsChart />
       <Projects />
       <Socials />
       <Terminal />
