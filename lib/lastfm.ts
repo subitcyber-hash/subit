@@ -1,5 +1,6 @@
-// Server-only Last.fm helper. The API key lives in env vars and never reaches the browser.
-// Last.fm exposes your Spotify listening once Spotify scrobbling is connected to your Last.fm account.
+// Server-only music helper. (File name kept from the old Last.fm version — Last.fm now needs a paid Pro plan for API keys.)
+// Uses ListenBrainz: a free, open Last.fm alternative whose public listening data needs NO API key.
+// Connect Spotify at https://listenbrainz.org/settings/music-services/details/ and your plays show up here.
 
 export type Track = { title: string; artist: string; album: string; image: string | null; url: string | null }
 export type NowPlaying =
@@ -8,16 +9,14 @@ export type NowPlaying =
   | { status: "empty" | "unconfigured" }
   | { status: "error"; reason?: string }
 
-type LfmImage = { "#text"?: string; size?: string }
-type LfmTrack = {
-  name?: string
-  url?: string
-  artist?: { "#text"?: string; name?: string }
-  album?: { "#text"?: string }
-  image?: LfmImage[]
-  date?: { uts?: string }
-  "@attr"?: { nowplaying?: string }
+type LbMeta = {
+  artist_name?: string
+  track_name?: string
+  release_name?: string
+  additional_info?: { origin_url?: string; spotify_id?: string; release_mbid?: string; caa_release_mbid?: string; caa_id?: number }
+  mbid_mapping?: { release_mbid?: string; caa_release_mbid?: string; caa_id?: number }
 }
+type LbListen = { track_metadata?: LbMeta; listened_at?: number; playing_now?: boolean }
 
 export class LastfmError extends Error {
   reason: string
@@ -27,73 +26,76 @@ export class LastfmError extends Error {
   }
 }
 
-const PLACEHOLDER = "2a96cbd8b46e442fc41c2b86b821562f" // Last.fm's grey "no cover" star image
+const LB = "https://api.listenbrainz.org/1"
 
 export const config = () => ({
-  key: process.env.LASTFM_API_KEY || "",
-  user: process.env.LASTFM_USERNAME || "",
+  user: (process.env.LISTENBRAINZ_USERNAME || "subynx").trim(),
 })
-export const isConfigured = () => {
-  const c = config()
-  return Boolean(c.key && c.user)
-}
+export const isConfigured = () => /^[\w.\-@ ]{1,64}$/.test(config().user)
 
-export function toTrack(t: LfmTrack | undefined | null): Track | null {
-  if (!t || typeof t !== "object") return null
-  const title = t.name?.trim()
-  if (!title) return null
-  const artist = (t.artist?.["#text"] || t.artist?.name || "").trim()
-  const imgs = Array.isArray(t.image) ? t.image : []
-  const pick = ["extralarge", "large", "medium"].map((s) => imgs.find((i) => i.size === s)?.["#text"]).find((u) => u && u.startsWith("https://") && !u.includes(PLACEHOLDER))
-  const url = t.url && t.url.startsWith("https://www.last.fm/") ? t.url : null
-  return { title, artist: artist || "Unknown artist", album: (t.album?.["#text"] || "").trim(), image: pick || null, url }
+const https = (u?: string | null) => (u && u.startsWith("https://") ? u : null)
+
+export function toTrack(l: LbListen | undefined | null): Track | null {
+  const m = l?.track_metadata
+  const title = m?.track_name?.trim()
+  if (!m || !title) return null
+  const ai = m.additional_info
+  const mbid = m.mbid_mapping?.caa_release_mbid || ai?.caa_release_mbid || m.mbid_mapping?.release_mbid || ai?.release_mbid
+  const spotify = ai?.spotify_id && /^https:\/\/open\.spotify\.com\//.test(ai.spotify_id) ? ai.spotify_id : null
+  return {
+    title,
+    artist: (m.artist_name || "").trim() || "Unknown artist",
+    album: (m.release_name || "").trim(),
+    image: mbid && /^[0-9a-f-]{36}$/i.test(mbid) ? `https://coverartarchive.org/release/${mbid}/front-500` : null,
+    url: spotify || https(ai?.origin_url),
+  }
 }
 
 const cleanTitle = (t: string) => t.replace(/\s+-\s+(remaster(ed)?|.*mix|.*version|.*edit|live).*$/i, "").replace(/\s*[([].*?[)\]]/g, "").trim()
 
-// Last.fm often has no cover for newer/remix tracks. Try its own track.getInfo, then Deezer's public search (no key needed).
-async function findCover(key: string, track: Track): Promise<string | null> {
-  try {
-    const qs = new URLSearchParams({ method: "track.getInfo", artist: track.artist, track: track.title, api_key: key, format: "json", autocorrect: "1" })
-    const r = await fetch(`https://ws.audioscrobbler.com/2.0/?${qs}`, { cache: "no-store", signal: AbortSignal.timeout(4000) })
-    const d = (await r.json()) as { track?: { album?: { image?: LfmImage[] } } }
-    const imgs = d.track?.album?.image ?? []
-    const u = ["extralarge", "large", "medium"].map((s) => imgs.find((i) => i.size === s)?.["#text"]).find((x) => x && x.startsWith("https://") && !x.includes(PLACEHOLDER))
-    if (u) return u
-  } catch {}
+// If there is no cover on file, ask Deezer's public search (no key needed).
+async function findCover(track: Track): Promise<string | null> {
   try {
     const q = `artist:"${track.artist}" track:"${cleanTitle(track.title)}"`
     const r = await fetch(`https://api.deezer.com/search?${new URLSearchParams({ q, limit: "1" })}`, { cache: "no-store", signal: AbortSignal.timeout(4000) })
     const d = (await r.json()) as { data?: { album?: { cover_xl?: string; cover_big?: string } }[] }
     const a = d.data?.[0]?.album
-    const u = a?.cover_xl || a?.cover_big
-    if (u && u.startsWith("https://")) return u
-  } catch {}
-  return null
+    return https(a?.cover_xl || a?.cover_big)
+  } catch {
+    return null
+  }
+}
+
+async function lb<T>(path: string): Promise<T | null> {
+  let res: Response
+  try {
+    res = await fetch(`${LB}${path}`, { cache: "no-store", signal: AbortSignal.timeout(8000), headers: { Accept: "application/json" } })
+  } catch {
+    throw new LastfmError("network")
+  }
+  if (res.status === 404) throw new LastfmError("lb_user_not_found") // username does not exist
+  if (res.status === 429) throw new LastfmError("lb_rate_limit")
+  if (!res.ok) throw new LastfmError(`http_${res.status}`)
+  return (await res.json().catch(() => null)) as T | null
 }
 
 export async function fetchNowPlaying(): Promise<NowPlaying> {
-  const { key, user } = config()
-  const qs = new URLSearchParams({ method: "user.getrecenttracks", user, api_key: key, format: "json", limit: "2" })
-  let res: Response
-  try {
-    res = await fetch(`https://ws.audioscrobbler.com/2.0/?${qs}`, { cache: "no-store", signal: AbortSignal.timeout(8000) })
-  } catch {
-    throw new LastfmError("network") // never include the URL (it contains the key)
-  }
-  const data = (await res.json().catch(() => null)) as {
-    error?: number
-    recenttracks?: { track?: LfmTrack | LfmTrack[] }
-  } | null
-  if (data?.error) throw new LastfmError(`lastfm_${data.error}`) // 6 = user not found, 10 = bad key, 29 = rate limit…
-  if (!res.ok || !data) throw new LastfmError(`http_${res.status}`)
+  const { user } = config()
+  const u = encodeURIComponent(user)
 
-  const raw = data.recenttracks?.track
-  const list = Array.isArray(raw) ? raw : raw ? [raw] : []
-  const first = list[0]
+  // 1) is something playing right now?
+  const now = await lb<{ payload?: { listens?: LbListen[] } }>(`/user/${u}/playing-now`)
+  const playing = toTrack(now?.payload?.listens?.[0])
+  if (playing) {
+    if (!playing.image) playing.image = await findCover(playing)
+    return { status: "playing", track: playing }
+  }
+
+  // 2) otherwise the most recent listen
+  const recent = await lb<{ payload?: { listens?: LbListen[] } }>(`/user/${u}/listens?count=1`)
+  const first = recent?.payload?.listens?.[0]
   const track = toTrack(first)
   if (!track) return { status: "empty" }
-  if (!track.image) track.image = await findCover(key, track)
-  if (first?.["@attr"]?.nowplaying === "true") return { status: "playing", track }
-  return { status: "last", track, playedAt: first?.date?.uts ? new Date(Number(first.date.uts) * 1000).toISOString() : undefined }
+  if (!track.image) track.image = await findCover(track)
+  return { status: "last", track, playedAt: first?.listened_at ? new Date(first.listened_at * 1000).toISOString() : undefined }
 }

@@ -70,21 +70,16 @@ const ArrowIcon = () => (
 // Plain-language reason (codes come from the server, never contain secrets)
 function errorText(reason?: string) {
   switch (reason) {
-    case "lastfm_10":
-    case "lastfm_26":
-      return "Last.fm rejected the API key (check LASTFM_API_KEY)."
-    case "lastfm_6":
-      return "Last.fm can't find that username (check LASTFM_USERNAME)."
-    case "lastfm_17":
-      return "Listening history is private on Last.fm — untick “Hide recent listening”."
-    case "lastfm_29":
-      return "Last.fm rate limit — trying again soon."
+    case "lb_user_not_found":
+      return "ListenBrainz can't find that username."
+    case "lb_rate_limit":
+      return "Rate limit — trying again soon."
     case "network":
-      return "Couldn't reach Last.fm from the server — trying again soon."
+      return "Couldn't reach ListenBrainz from the server — trying again soon."
     case "client":
       return "Couldn't load the music feed — check your connection."
     default:
-      return reason ? `Last.fm error (${reason}) — trying again soon.` : "Couldn't reach Last.fm right now."
+      return reason ? `Music feed error (${reason}) — trying again soon.` : "Couldn't reach the music feed right now."
   }
 }
 
@@ -145,7 +140,7 @@ export function NowPlaying() {
   const playing = data?.status === "playing"
   const href = track?.url || undefined
   const Tag = (href ? "a" : "div") as "a"
-  const linkProps = href ? { href, target: "_blank", rel: "noopener noreferrer", "aria-label": `${track?.title} by ${track?.artist} — open on Last.fm` } : {}
+  const linkProps = href ? { href, target: "_blank", rel: "noopener noreferrer", "aria-label": `${track?.title} by ${track?.artist} — open` } : {}
 
   return (
     <section ref={rootRef} id="listening" className="relative px-6 py-10" aria-label="Currently listening">
@@ -203,7 +198,7 @@ export function NowPlaying() {
 
             {href && (
               <span className="np-btn" aria-hidden="true">
-                <span className="np-btn-text">Last.fm</span>
+                <span className="np-btn-text">Open</span>
                 <ArrowIcon />
               </span>
             )}
