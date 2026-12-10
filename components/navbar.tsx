@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Menu, X } from "lucide-react"
+import { MoodToggle } from "./mood-toggle"
 
 const navItems = [
   { name: "Home",    href: "#home" },
@@ -63,7 +64,7 @@ export function Navbar() {
         className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100vw-32px)] max-w-[860px]"
       >
         <motion.div
-          className="grid grid-cols-[auto_1fr_auto] items-center gap-4 rounded-full px-5 py-2.5"
+          className="nav-pill grid grid-cols-[auto_1fr_auto] items-center gap-4 rounded-full px-5 py-2.5"
           style={{
             background: "rgba(255,255,255,0.07)",
             backdropFilter: "blur(18px)",
@@ -110,7 +111,8 @@ export function Navbar() {
           </div>
 
           {/* Right — Hamburger (mobile) / empty spacer (desktop) */}
-          <div className="flex justify-end -mr-2 md:mr-0">
+          <div className="flex items-center justify-end gap-1 -mr-2 md:mr-0">
+            <MoodToggle />
             <motion.button
               whileTap={{ scale: 0.85 }}
               className="flex h-8 w-8 items-center justify-center rounded-full text-foreground md:hidden"
@@ -166,7 +168,7 @@ export function Navbar() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="fixed left-4 right-4 top-[84px] z-[45] mx-auto max-w-[860px] overflow-hidden rounded-[32px] p-3 md:hidden"
+              className="nav-pill fixed left-4 right-4 top-[84px] z-[45] mx-auto max-w-[860px] overflow-hidden rounded-[32px] p-3 md:hidden"
               style={{
                 transformOrigin: "top center",
                 background: "rgba(255,255,255,0.07)",

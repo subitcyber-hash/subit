@@ -342,3 +342,52 @@ html { transition: --site-accent 0.35s ease; }
     0 0 40px rgba(255, 255, 255, 0.18);
 }
 @media (prefers-reduced-motion: reduce) { .t3-pop, .t3-pop-lg { transform: none; } }
+
+/* ---------- Day mood (html[data-mood="day"]) ----------
+   Token-driven sections flip automatically. The hero, loader, terminal window and
+   music pill stay dark on purpose (they sit on artwork / are "screens"). */
+html[data-mood='day'] {
+  color-scheme: light;
+  --background: oklch(0.975 0.004 240);
+  --foreground: oklch(0.16 0.01 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.16 0.01 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.16 0.01 260);
+  --secondary: oklch(0.94 0.005 250);
+  --secondary-foreground: oklch(0.16 0.01 260);
+  --muted: oklch(0.92 0.006 250);
+  --muted-foreground: oklch(0.42 0.01 260);
+  --accent: oklch(0.94 0.005 250);
+  --border: oklch(0.86 0.006 250);
+}
+html[data-mood='day'] .glass { background: rgba(255, 255, 255, 0.75); border-color: rgba(15, 23, 42, 0.09); }
+html[data-mood='day'] .glass-light { background: rgba(15, 23, 42, 0.035); border-color: rgba(15, 23, 42, 0.09); }
+html[data-mood='day'] .nav-pill {
+  background: rgba(255, 255, 255, 0.82) !important;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.18), 0 0 0 0.5px rgba(15, 23, 42, 0.12) !important;
+}
+html[data-mood='day'] .nav-pill [class*='text-foreground'] { color: oklch(0.16 0.01 260); }
+/* the sections that keep dark artwork keep light text */
+html[data-mood='day'] #home,
+html[data-mood='day'] .tm,
+html[data-mood='day'] .keep-dark {
+  --foreground: oklch(0.98 0 0);
+  --muted-foreground: oklch(0.72 0 0);
+  --border: oklch(0.3 0 0);
+  color: oklch(0.98 0 0);
+}
+html[data-mood='day'] #home .glass,
+html[data-mood='day'] #home .glass-light,
+html[data-mood='day'] .keep-dark .glass,
+html[data-mood='day'] .keep-dark .glass-light { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.12); }
+/* smooth switch for ~0.5s after a click only (no permanent transitions on every element) */
+html[data-mood-anim], html[data-mood-anim] body, html[data-mood-anim] * {
+  transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-mood-anim] * { transition: none !important; }
+}
+html[data-mood='day'] .about-3d {
+  text-shadow: 1px 1px 0 rgba(15,23,42,.18), 2px 2px 0 rgba(15,23,42,.14), 3px 3px 0 rgba(15,23,42,.1), 4px 4px 6px rgba(15,23,42,.18);
+}

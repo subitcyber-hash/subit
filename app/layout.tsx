@@ -13,6 +13,7 @@ import { EasterEgg } from "@/components/easter-egg"
 import { SfxListener } from "@/components/sfx"
 import { Grain } from "@/components/grain"
 import { ACCENT_INIT_SCRIPT } from "@/lib/accent"
+import { MOOD_INIT_SCRIPT } from "@/lib/mood"
 
 const geist = Geist({ 
   subsets: ["latin"],
@@ -119,7 +120,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${geist.variable} ${geistMono.variable} bg-background`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: ACCENT_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: ACCENT_INIT_SCRIPT + MOOD_INIT_SCRIPT }} />
       </head>
       <body className="font-sans antialiased">
         <ScrollProgress />
