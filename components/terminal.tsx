@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { play, setSfxOn } from "@/lib/sfx"
 import { applyAccent, storeAccent } from "@/lib/accent"
+import { isGameStart, playTurn, startGame, type GameState } from "@/lib/terminal-game"
 import {
   COMMANDS,
   commandEffect,
@@ -162,6 +163,8 @@ export function Terminal() {
       .finally(() => { aiBusy.current = false })
   }, [])
 
+  const game = useRef<GameState | null>(null)
+
   const run = useCallback((raw: string) => {
     const clean = sanitizeInput(raw)
     if (clean) {
@@ -173,6 +176,15 @@ export function Terminal() {
     if (!clean) {
       // Like a real shell: an empty Enter just gives a fresh prompt line.
       setEntries((prev) => [...prev, { id: nextId.current++, cmd: "", lines: [] }].slice(-MAX_ENTRIES))
+      return
+    }
+    // number-guessing game: while it's running, input goes to the game
+    if (game.current || isGameStart(clean)) {
+      const turn = game.current ? playTurn(game.current, clean) : startGame()
+      game.current = turn.state
+      const gid = nextId.current++
+      setEntries((prev) => [...prev, { id: gid, cmd: clean, lines: turn.lines }].slice(-MAX_ENTRIES))
+      play("reply")
       return
     }
     if (isFreeText(clean)) return askAi(clean)

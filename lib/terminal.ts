@@ -37,6 +37,7 @@ export const COMMANDS: readonly { name: string; desc: string; group: Group; quic
   { name: "pwd", desc: "where am I?", group: "info" },
   { name: "joke", desc: "a (programmer) joke", group: "fun", quick: true },
   { name: "fortune", desc: "a tiny piece of wisdom", group: "fun" },
+  { name: "guess", desc: "play a number-guessing game", group: "fun", quick: true },
   { name: "flip", desc: "flip a coin", group: "fun" },
   { name: "roll", desc: "roll a die, e.g. roll 20", group: "fun" },
   { name: "8ball", desc: "ask the magic 8-ball a question", group: "fun" },
