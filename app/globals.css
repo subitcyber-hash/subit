@@ -391,3 +391,26 @@ html[data-mood-anim], html[data-mood-anim] body, html[data-mood-anim] * {
 html[data-mood='day'] .about-3d {
   text-shadow: 1px 1px 0 rgba(15,23,42,.18), 2px 2px 0 rgba(15,23,42,.14), 3px 3px 0 rgba(15,23,42,.1), 4px 4px 6px rgba(15,23,42,.18);
 }
+
+/* Day mode polish: visible cards, crisper navbar, solid dark music pill */
+html[data-mood='day'] .glass,
+html[data-mood='day'] .glass-light,
+html[data-mood='day'] .social-card {
+  background-color: #fff !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -10px rgba(15, 23, 42, 0.16);
+}
+html[data-mood='day'] .glass-light:hover,
+html[data-mood='day'] .social-card:hover { border-color: color-mix(in srgb, var(--site-accent) 70%, #0f172a 30%) !important; }
+html[data-mood='day'] #home .glass,
+html[data-mood='day'] #home .glass-light,
+html[data-mood='day'] .keep-dark .glass,
+html[data-mood='day'] .keep-dark .glass-light { background-color: rgba(255, 255, 255, 0.06) !important; border-color: rgba(255, 255, 255, 0.12) !important; box-shadow: none; }
+html[data-mood='day'] .nav-pill {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 10px 30px -8px rgba(15, 23, 42, 0.28), 0 1px 2px rgba(15, 23, 42, 0.08) !important;
+}
+html[data-mood='day'] .nav-pill a:not([class*='bg-']) { color: oklch(0.2 0.01 260); }
+html[data-mood='day'] .mp-pill { background: rgba(24, 24, 27, 0.92) !important; }
+html[data-mood='day'] .bg-foreground\/5 { background-color: rgba(15, 23, 42, 0.06); }

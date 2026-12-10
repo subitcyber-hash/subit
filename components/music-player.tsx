@@ -185,7 +185,7 @@ export function MusicPlayer() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             onClick={() => setExpanded(true)}
-            className="flex items-center gap-3 rounded-full px-4 py-3 transition-colors hover:bg-white/10"
+            className="mp-pill flex items-center gap-3 rounded-full px-4 py-3 text-white transition-colors hover:bg-white/10"
             style={{
               background: "rgba(40,40,42,0.5)",
               backdropFilter: "blur(20px) saturate(180%)",

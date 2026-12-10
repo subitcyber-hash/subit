@@ -118,7 +118,7 @@ export function Socials() {
               // Removed stagger delay — all cards animate at same time
               transition={{ duration: 0.4 }}
               whileHover={{ scale: 1.02, y: -4 }}
-              className="group relative flex h-full items-center gap-4 overflow-hidden rounded-2xl p-6 transition-colors duration-200"
+              className="social-card group relative flex h-full items-center gap-4 overflow-hidden rounded-2xl p-6 transition-colors duration-200"
               style={{
                 // Removed backdropFilter blur — biggest perf fix
                 background: "rgba(255, 255, 255, 0.05)",
