@@ -1,7 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { ArrowUpRight, Code2, Globe, Palette, Video, Github } from "lucide-react"
+import { ArrowUpRight, Code2, Gamepad2, Globe, Palette, Video, Github } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 type Project = {
@@ -11,11 +11,22 @@ type Project = {
   tags: string[]
   href?: string
   linkLabel?: string
+  wide?: boolean
 }
 
 // ✏️ Edit this list to change what shows up in the section.
 // Remove `href` from a project if it has no link yet.
 const PROJECTS: Project[] = [
+  {
+    title: "VEXORA",
+    description:
+      "A gaming news and resource site: news, guides, honest reviews, downloads and gear picks, all from the player's perspective.",
+    icon: Gamepad2,
+    tags: ["Gaming", "News", "Guides", "Reviews"],
+    href: "https://vexora.subit.site/",
+    linkLabel: "Visit site",
+    wide: true,
+  },
   {
     title: "subit.site",
     description:
@@ -118,6 +129,7 @@ export function Projects() {
             return (
               <motion.div
                 key={project.title}
+                className={project.wide ? "sm:col-span-2" : undefined}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
