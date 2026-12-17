@@ -440,10 +440,35 @@ html[data-mood='day'] .bg-foreground\/5 { background-color: rgba(15, 23, 42, 0.0
 @keyframes vx-shine { 55%, 100% { translate: 120% 0; } }
 @media (prefers-reduced-motion: reduce) { .vx-card::before, .vx-dot, .vx-cta::after { animation: none; } }
 
-.vx-shot { position: absolute; z-index: 0; top: 0; right: 0; bottom: 0; width: 65%; background: url(/vexora-preview.webp) center / cover no-repeat; opacity: .55; transition: opacity .4s ease, transform .6s ease;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 55%); mask-image: linear-gradient(to right, transparent, #000 55%); }
-.vx-card:hover .vx-shot { opacity: .8; transform: scale(1.04); }
+/* preview image: banner on top (phones), faded backdrop on the right (tablet), wider backdrop (desktop) */
+.vx-shot { position: relative; z-index: 0; height: clamp(150px, 42vw, 230px); margin: -28px -28px 22px; background: url(/vexora-preview.webp) center top / cover no-repeat; opacity: .95;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent); transition: opacity .4s ease, transform .6s ease; }
+@media (min-width: 640px) {
+  .vx-shot { position: absolute; top: 0; right: 0; bottom: 0; height: auto; width: 46%; margin: 0; opacity: .38; background-position: left center;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 60%); mask-image: linear-gradient(to right, transparent, #000 60%); }
+}
+@media (min-width: 1024px) { .vx-shot { width: 58%; opacity: .36; background-position: right center; } }
+.vx-card:hover .vx-shot { opacity: 1; transform: scale(1.03); }
+@media (min-width: 640px) { .vx-card:hover .vx-shot { opacity: .62; transform: scale(1.04); } }
 .vx-card .vx-body p { text-shadow: 0 2px 14px rgba(0,0,0,.7); }
-@media (max-width: 640px) { .vx-shot { width: 100%; opacity: .28; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 70%); mask-image: linear-gradient(to bottom, transparent, #000 70%); } }
 html[data-mood='day'] .vx-card { --card: #111; }
-html[data-mood='day'] .vx-card .vx-body p, html[data-mood='day'] .vx-card .vx-body span:not(.vx-badge) { color: #d4d4d8; }
+
+/* VEXORA card layout: plain CSS so it is identical on every device */
+.vx-card { position: relative; display: flex; flex-direction: column; justify-content: center; border-radius: 24px; padding: 24px 20px; min-height: 340px; }
+.vx-inner { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+.vx-body { max-width: 34rem; min-width: 0; }
+.vx-badge { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.vx-title { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; line-height: 1; font-size: clamp(2rem, 9vw, 3.25rem); overflow-wrap: anywhere; }
+.vx-icon { width: .8em; height: .8em; flex: none; }
+.vx-desc { margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: #d4d4d8; }
+.vx-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.vx-tag { padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); font-size: 12px; color: #d4d4d8; }
+.vx-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; padding: 12px 24px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+.vx-arrow { transition: transform .2s ease; }
+.vx-card:hover .vx-arrow { transform: translate(2px, -2px); }
+@media (min-width: 640px) {
+  .vx-card { padding: 40px; min-height: 300px; }
+  .vx-inner { flex-direction: row; align-items: center; justify-content: space-between; gap: 28px; }
+  .vx-desc { font-size: 16px; }
+}
+@media (max-width: 360px) { .vx-card { padding: 20px 16px; } .vx-badge { letter-spacing: .1em; } }

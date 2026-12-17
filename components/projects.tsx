@@ -59,7 +59,7 @@ const PROJECTS: Project[] = [
   },
 ]
 
-const featClass = "vx-card group relative flex flex-col justify-center rounded-3xl p-7 sm:min-h-[300px] sm:p-10"
+const featClass = "vx-card group"
 
 const cardClass =
   "glass-light group relative flex h-full flex-col gap-5 rounded-2xl p-6 transition-colors hover:bg-foreground/5"
@@ -89,29 +89,29 @@ export function Projects() {
             const feat = !!project.wide
             const card = feat ? (
               <>
-              <div className="vx-shot" aria-hidden="true" />
-              <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-                <div className="vx-body max-w-xl">
-                  <span className="vx-badge mb-4 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]">
-                    <span className="vx-dot" aria-hidden="true" />
-                    Featured · Live
-                  </span>
-                  <h3 className="vx-title mb-3 flex items-center gap-3 text-4xl font-black uppercase tracking-wider sm:text-5xl">
-                    <Icon size={34} style={{ color: "#c6f432" }} />
-                    {project.title}
-                  </h3>
-                  <p className="mb-5 text-sm leading-relaxed text-muted-foreground sm:text-base">{project.description}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {project.tags.map((tag) => (
-                      <span key={tag} className="rounded-full border border-foreground/15 px-3 py-1 text-xs text-muted-foreground">{tag}</span>
-                    ))}
+                <div className="vx-shot" aria-hidden="true" />
+                <div className="vx-inner">
+                  <div className="vx-body">
+                    <span className="vx-badge">
+                      <span className="vx-dot" aria-hidden="true" />
+                      Featured · Live
+                    </span>
+                    <h3 className="vx-title">
+                      <Icon className="vx-icon" style={{ color: "#c6f432" }} />
+                      {project.title}
+                    </h3>
+                    <p className="vx-desc">{project.description}</p>
+                    <div className="vx-tags">
+                      {project.tags.map((tag) => (
+                        <span key={tag} className="vx-tag">{tag}</span>
+                      ))}
+                    </div>
                   </div>
+                  <span className="vx-cta">
+                    {project.linkLabel}
+                    <ArrowUpRight size={18} className="vx-arrow" />
+                  </span>
                 </div>
-                <span className="vx-cta inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full px-6 py-3 text-sm font-semibold sm:self-center">
-                  {project.linkLabel}
-                  <ArrowUpRight size={18} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </span>
-              </div>
               </>
             ) : (
               <>
