@@ -414,3 +414,28 @@ html[data-mood='day'] .nav-pill {
 html[data-mood='day'] .nav-pill a:not([class*='bg-']) { color: oklch(0.2 0.01 260); }
 html[data-mood='day'] .mp-pill { background: rgba(24, 24, 27, 0.92) !important; }
 html[data-mood='day'] .bg-foreground\/5 { background-color: rgba(15, 23, 42, 0.06); }
+
+/* Featured project card (VEXORA): spinning light along the border, glow, shimmer CTA */
+.vx-card { overflow: hidden; isolation: isolate; background: var(--card); box-shadow: 0 0 60px -12px color-mix(in srgb, var(--site-accent) 40%, transparent); transition: box-shadow .3s ease; }
+.vx-card:hover { box-shadow: 0 0 90px -8px color-mix(in srgb, var(--site-accent) 60%, transparent); }
+.vx-card::before {
+  content: ""; position: absolute; z-index: -2; left: 50%; top: 50%; width: 220%; aspect-ratio: 1; translate: -50% -50%;
+  background: conic-gradient(from 0deg, transparent 0 55%, var(--site-accent) 75%, #fff 80%, transparent 90%);
+  animation: vx-spin 5s linear infinite; will-change: transform;
+}
+.vx-card::after {
+  content: ""; position: absolute; z-index: -1; inset: 1.5px; border-radius: inherit;
+  background:
+    radial-gradient(600px circle at 85% 0%, color-mix(in srgb, var(--site-accent) 18%, transparent), transparent 60%),
+    var(--card);
+}
+@keyframes vx-spin { to { rotate: 360deg; } }
+.vx-title { background: linear-gradient(90deg, var(--foreground), var(--site-accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.vx-badge { background: color-mix(in srgb, var(--site-accent) 16%, transparent); color: var(--site-accent); border: 1px solid color-mix(in srgb, var(--site-accent) 40%, transparent); }
+.vx-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgba(52,211,153,.6); animation: vx-pulse 1.8s ease-out infinite; }
+@keyframes vx-pulse { 70% { box-shadow: 0 0 0 8px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+.vx-cta { position: relative; overflow: hidden; background: var(--site-accent); color: #0a0a0a; transition: transform .2s ease; }
+.vx-card:hover .vx-cta { transform: scale(1.05); }
+.vx-cta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); translate: -120% 0; animation: vx-shine 3.2s ease-in-out infinite; }
+@keyframes vx-shine { 55%, 100% { translate: 120% 0; } }
+@media (prefers-reduced-motion: reduce) { .vx-card::before, .vx-dot, .vx-cta::after { animation: none; } }
