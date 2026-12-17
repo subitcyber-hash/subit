@@ -215,7 +215,7 @@ export function About() {
                 About Me
               </span>
               <h2 className="mb-6 text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-                <span className="text-glow about-3d">Hey, I&apos;m Subit.</span>
+                <span>Hey, I&apos;m Subit.</span>
               </h2>
               <div className="space-y-4 text-lg leading-relaxed text-muted-foreground">
                 <p>

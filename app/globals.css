@@ -334,13 +334,6 @@ html { transition: --site-accent 0.35s ease; }
 /* About section: 3D depth */
 .t3-pop { transform: translateZ(22px); }
 .t3-pop-lg { transform: translateZ(40px); }
-/* extruded 3D heading: stacked shadows read as thickness */
-.about-3d {
-  text-shadow:
-    1px 1px 0 rgba(255, 255, 255, 0.22), 2px 2px 0 rgba(255, 255, 255, 0.18), 3px 3px 0 rgba(255, 255, 255, 0.14),
-    4px 4px 0 rgba(255, 255, 255, 0.1), 5px 5px 0 rgba(255, 255, 255, 0.07), 6px 6px 8px rgba(0, 0, 0, 0.6),
-    0 0 40px rgba(255, 255, 255, 0.18);
-}
 @media (prefers-reduced-motion: reduce) { .t3-pop, .t3-pop-lg { transform: none; } }
 
 /* ---------- Day mood (html[data-mood="day"]) ----------
@@ -387,9 +380,6 @@ html[data-mood-anim], html[data-mood-anim] body, html[data-mood-anim] * {
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-mood-anim] * { transition: none !important; }
-}
-html[data-mood='day'] .about-3d {
-  text-shadow: 1px 1px 0 rgba(15,23,42,.18), 2px 2px 0 rgba(15,23,42,.14), 3px 3px 0 rgba(15,23,42,.1), 4px 4px 6px rgba(15,23,42,.18);
 }
 
 /* Day mode polish: visible cards, crisper navbar, solid dark music pill */
