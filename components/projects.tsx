@@ -1,6 +1,5 @@
 "use client"
 
-import { useEffect, useRef } from "react"
 import { motion } from "framer-motion"
 import { ArrowUpRight, Code2, Gamepad2, Globe, Palette, Video, Github } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
@@ -60,25 +59,6 @@ const PROJECTS: Project[] = [
   },
 ]
 
-// Looping background video for the featured card. Plays only while visible and never for reduced-motion users;
-// the screenshot (CSS background of .vx-shot) stays as the still fallback.
-function ShotVideo() {
-  const ref = useRef<HTMLVideoElement>(null)
-  useEffect(() => {
-    const v = ref.current
-    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) v.play().catch(() => {})
-      else v.pause()
-    }, { threshold: 0.2 })
-    io.observe(v)
-    return () => io.disconnect()
-  }, [])
-  return (
-    <video ref={ref} className="vx-video" src="/vexora-loop.mp4" poster="/vexora-preview.webp" muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} />
-  )
-}
-
 const featClass = "vx-card group"
 
 const cardClass =
@@ -109,7 +89,7 @@ export function Projects() {
             const feat = !!project.wide
             const card = feat ? (
               <>
-                <div className="vx-shot" aria-hidden="true"><ShotVideo /></div>
+                <div className="vx-shot" aria-hidden="true" />
                 <div className="vx-inner">
                   <div className="vx-body">
                     <h3 className="vx-title">
