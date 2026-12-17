@@ -92,10 +92,6 @@ export function Projects() {
                 <div className="vx-shot" aria-hidden="true" />
                 <div className="vx-inner">
                   <div className="vx-body">
-                    <span className="vx-badge">
-                      <span className="vx-dot" aria-hidden="true" />
-                      Featured · Live
-                    </span>
                     <h3 className="vx-title">
                       <Icon className="vx-icon" style={{ color: "#c6f432" }} />
                       {project.title}
