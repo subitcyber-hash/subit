@@ -88,14 +88,16 @@ export function Projects() {
             const Icon = project.icon
             const feat = !!project.wide
             const card = feat ? (
+              <>
+              <div className="vx-shot" aria-hidden="true" />
               <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-                <div className="max-w-xl">
+                <div className="vx-body max-w-xl">
                   <span className="vx-badge mb-4 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]">
                     <span className="vx-dot" aria-hidden="true" />
                     Featured · Live
                   </span>
                   <h3 className="vx-title mb-3 flex items-center gap-3 text-4xl font-black uppercase tracking-wider sm:text-5xl">
-                    <Icon size={34} className="text-site-accent" />
+                    <Icon size={34} style={{ color: "#c6f432" }} />
                     {project.title}
                   </h3>
                   <p className="mb-5 text-sm leading-relaxed text-muted-foreground sm:text-base">{project.description}</p>
@@ -110,6 +112,7 @@ export function Projects() {
                   <ArrowUpRight size={18} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </span>
               </div>
+              </>
             ) : (
               <>
                 <div className="flex items-start justify-between">
