@@ -59,7 +59,7 @@ const PROJECTS: Project[] = [
   },
 ]
 
-const featClass = "vx-card group relative block rounded-3xl p-7 sm:p-10"
+const featClass = "vx-card group relative flex flex-col justify-center rounded-3xl p-7 sm:min-h-[300px] sm:p-10"
 
 const cardClass =
   "glass-light group relative flex h-full flex-col gap-5 rounded-2xl p-6 transition-colors hover:bg-foreground/5"
@@ -172,7 +172,7 @@ export function Projects() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className={feat ? featClass : cardClass}
-                    data-tilt
+                    {...(feat ? {} : { "data-tilt": true })}
                   >
                     {card}
                   </a>

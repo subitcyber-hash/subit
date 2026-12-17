@@ -416,7 +416,7 @@ html[data-mood='day'] .mp-pill { background: rgba(24, 24, 27, 0.92) !important; 
 html[data-mood='day'] .bg-foreground\/5 { background-color: rgba(15, 23, 42, 0.06); }
 
 /* Featured project card (VEXORA): spinning light along the border, glow, shimmer CTA */
-.vx-card { --vx: #c6f432; overflow: hidden; isolation: isolate; background: var(--card); box-shadow: 0 0 60px -12px color-mix(in srgb, var(--vx) 40%, transparent); transition: box-shadow .3s ease; }
+.vx-card { --vx: #c6f432; overflow: hidden; clip-path: inset(0 round 24px); transform: translateZ(0); isolation: isolate; background: var(--card); box-shadow: 0 0 60px -12px color-mix(in srgb, var(--vx) 40%, transparent); transition: box-shadow .3s ease; }
 .vx-card:hover { box-shadow: 0 0 90px -8px color-mix(in srgb, var(--vx) 60%, transparent); }
 .vx-card::before {
   content: ""; position: absolute; z-index: -2; left: 50%; top: 50%; width: 220%; aspect-ratio: 1; translate: -50% -50%;
