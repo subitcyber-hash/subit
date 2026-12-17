@@ -448,6 +448,7 @@ html[data-mood='day'] .bg-foreground\/5 { background-color: rgba(15, 23, 42, 0.0
     -webkit-mask-image: linear-gradient(to right, transparent, #000 60%); mask-image: linear-gradient(to right, transparent, #000 60%); }
 }
 @media (min-width: 1024px) { .vx-shot { width: 58%; opacity: .36; background-position: right center; } }
+.vx-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .vx-card:hover .vx-shot { opacity: 1; transform: scale(1.03); }
 @media (min-width: 640px) { .vx-card:hover .vx-shot { opacity: .62; transform: scale(1.04); } }
 .vx-card .vx-body p { text-shadow: 0 2px 14px rgba(0,0,0,.7); }
