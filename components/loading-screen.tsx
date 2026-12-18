@@ -224,7 +224,7 @@ export function LoadingScreen() {
               <motion.div
                 key={idx}
                 className="absolute inset-0 overflow-hidden rounded-2xl border border-white/10 bg-neutral-950 "
-                initial={{ clipPath: "inset(100% 0% 0% 0%)", y: 40, rotate: idx % 2 ? 3 : -3 }}
+                initial={idx === 0 ? false : { clipPath: "inset(100% 0% 0% 0%)", y: 40, rotate: idx % 2 ? 3 : -3 }}
                 animate={{ clipPath: "inset(0% 0% 0% 0%)", y: 0, rotate: 0, transition: { duration: 0.55, ease: EASE } }}
                 exit={{ opacity: 0, scale: 0.92, y: -40, transition: { duration: 0.35, ease: "easeIn" } }}
               >
@@ -254,6 +254,7 @@ export function LoadingScreen() {
                       src={CARDS[idx].src}
                       alt=""
                       draggable={false}
+                      fetchPriority={idx === 0 ? "high" : "auto"}
                       className="h-full w-full object-cover"
                       style={{ objectPosition: CARDS[idx].pos, willChange: "transform" }}
                       initial={{ scale: 1.35 }}

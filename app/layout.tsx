@@ -120,6 +120,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${geist.variable} ${geistMono.variable} bg-background`} suppressHydrationWarning>
       <head>
+        <link rel="preload" as="image" href="/profile.jpg" fetchPriority="high" />
         <script dangerouslySetInnerHTML={{ __html: ACCENT_INIT_SCRIPT + MOOD_INIT_SCRIPT }} />
       </head>
       <body className="font-sans antialiased">
