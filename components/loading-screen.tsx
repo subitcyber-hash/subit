@@ -18,7 +18,7 @@ const CARDS = [
   { src: "/hero-bg-1920.webp", label: "Good vibes", pos: "50% 40%" },
 ]
 const TOTAL = CARDS.length + 1 // + wordmark card
-const STEP = 520 // ms each card stays
+const STEP = 400 // ms each card stays
 const REVEAL = 0.8 // s for the exit fade
 const EASE = [0.76, 0, 0.24, 1] as const
 
@@ -123,7 +123,7 @@ export function LoadingScreen() {
     const cap = (p: Promise<unknown>, ms: number) => Promise.race([p, new Promise((r) => setTimeout(r, ms))])
 
     // 2) start the show once the FIRST card is ready (max 1.2 s), then step through the cards
-    cap(loaded[0], 1200).then(() => {
+    cap(loaded[0], 800).then(() => {
       if (cancelled || started.current) return
       const total = STEP * TOTAL
       const prog = animate(0, 100, {
@@ -145,7 +145,7 @@ export function LoadingScreen() {
           return later(step, STEP)
         }
         // 3) last card shown → wait (max 2.5 s) for the remaining images + the page itself, then open
-        cap(Promise.all([...loaded, pageLoaded]), 2500).then(() => {
+        cap(Promise.all([...loaded, pageLoaded]), 2000).then(() => {
           if (!cancelled) later(() => reveal(), 250)
         })
       }

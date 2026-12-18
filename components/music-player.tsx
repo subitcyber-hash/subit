@@ -80,7 +80,9 @@ export function MusicPlayer() {
 
   // Setup audio on track change
   useEffect(() => {
-    const audio = new Audio(current.src)
+    const audio = new Audio()
+    audio.preload = "metadata" // do not download whole tracks on page load
+    audio.src = current.src
     audio.volume = isMuted ? 0 : 0.7
     audioRef.current = audio
 
