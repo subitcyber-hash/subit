@@ -1,7 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { ArrowUpRight, Code2, Gamepad2, Globe, Palette, Video, Github } from "lucide-react"
+import { ArrowUpRight, Code2, Gamepad2, Globe, Palette, Utensils, Video, Github } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 type Project = {
@@ -26,6 +26,15 @@ const PROJECTS: Project[] = [
     href: "https://vexora.subit.site/",
     linkLabel: "Visit site",
     wide: true,
+  },
+  {
+    title: "NOIRÉ",
+    description:
+      "Website for a premium contemporary restaurant: an elegant dark design built around the food, the ingredients and the evening.",
+    icon: Utensils,
+    tags: ["Restaurant", "Web Design", "Landing Page"],
+    href: "https://noire-mbw8.netlify.app/",
+    linkLabel: "Visit site",
   },
   {
     title: "subit.site",
@@ -154,7 +163,7 @@ export function Projects() {
             return (
               <motion.div
                 key={project.title}
-                className={project.wide ? "sm:col-span-2" : undefined}
+                className={project.wide || (i === PROJECTS.length - 1 && PROJECTS.filter((x) => !x.wide).length % 2 === 1) ? "sm:col-span-2" : undefined}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
