@@ -23,7 +23,7 @@ const WORKS: Work[] = [
     href: "https://vexora.subit.site/",
     cta: "Visit site",
     icon: Gamepad2,
-    image: "/vexora-art.webp",
+    image: "/vexora-site.webp",
     tint: "#c6f432",
   },
   {

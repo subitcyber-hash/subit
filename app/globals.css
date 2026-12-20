@@ -431,7 +431,7 @@ html[data-mood='day'] .bg-foreground\/5 { background-color: rgba(15, 23, 42, 0.0
 @media (prefers-reduced-motion: reduce) { .vx-card::before, .vx-dot, .vx-cta::after { animation: none; } }
 
 /* preview image: banner on top (phones), faded backdrop on the right (tablet), wider backdrop (desktop) */
-.vx-shot { position: relative; z-index: 0; height: clamp(150px, 42vw, 230px); margin: -28px -28px 22px; background: url(/vexora-art.webp) center top / cover no-repeat; opacity: .95;
+.vx-shot { position: relative; z-index: 0; height: clamp(150px, 42vw, 230px); margin: -28px -28px 22px; background: url(/vexora-site.webp) center top / cover no-repeat; opacity: .95;
   -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent); transition: opacity .4s ease, transform .6s ease; }
 @media (min-width: 640px) {
   .vx-shot { position: absolute; top: 0; right: 0; bottom: 0; height: auto; width: 46%; margin: 0; opacity: .55; background-position: center;
