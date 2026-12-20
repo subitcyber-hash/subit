@@ -1,8 +1,7 @@
 "use client"
 
-import Link from "next/link"
 import { motion } from "framer-motion"
-import { ArrowUpRight, Code2, Gamepad2, Globe, Palette, Utensils, Video, Github } from "lucide-react"
+import { ArrowUpRight, Briefcase, Globe, Palette, Video } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 type Project = {
@@ -12,39 +11,19 @@ type Project = {
   tags: string[]
   href?: string
   linkLabel?: string
-  wide?: boolean
 }
 
 // ✏️ Edit this list to change what shows up in the section.
 // Remove `href` from a project if it has no link yet.
 const PROJECTS: Project[] = [
   {
-    title: "VEXORA",
+    title: "Portfolio",
     description:
-      "A gaming news and resource site: news, guides, honest reviews, downloads and gear picks, all from the player's perspective.",
-    icon: Gamepad2,
-    tags: ["Gaming", "News", "Guides", "Reviews"],
-    href: "https://vexora.subit.site/",
-    linkLabel: "Visit site",
-    wide: true,
-  },
-  {
-    title: "NOIRÉ",
-    description:
-      "Website for a premium contemporary restaurant: an elegant dark design built around the food, the ingredients and the evening.",
-    icon: Utensils,
-    tags: ["Restaurant", "Web Design", "Landing Page"],
-    href: "https://noire.subit.site/",
-    linkLabel: "Visit site",
-  },
-  {
-    title: "subit.site",
-    description:
-      "This personal portfolio, designed and built from scratch with Next.js, Tailwind and Framer Motion.",
-    icon: Code2,
-    tags: ["Next.js", "Tailwind", "Framer Motion"],
-    href: "https://github.com/subitcyber-hash/subit",
-    linkLabel: "View code",
+      "Websites I designed and built, like VEXORA and NOIRÉ. Open the full portfolio to see all my work.",
+    icon: Briefcase,
+    tags: ["Websites", "VEXORA", "NOIRÉ"],
+    href: "/portfolio",
+    linkLabel: "View portfolio",
   },
   {
     title: "Web Design",
@@ -68,8 +47,6 @@ const PROJECTS: Project[] = [
     tags: ["Anime", "Aesthetic", "Canva"],
   },
 ]
-
-const featClass = "vx-card group"
 
 const cardClass =
   "glass-light group relative flex h-full flex-col gap-5 rounded-2xl p-6 transition-colors hover:bg-foreground/5"
@@ -96,30 +73,7 @@ export function Projects() {
         <div className="grid gap-5 sm:grid-cols-2">
           {PROJECTS.map((project, i) => {
             const Icon = project.icon
-            const feat = !!project.wide
-            const card = feat ? (
-              <>
-                <div className="vx-shot" aria-hidden="true" />
-                <div className="vx-inner">
-                  <div className="vx-body">
-                    <h3 className="vx-title">
-                      <Icon className="vx-icon" style={{ color: "#c6f432" }} />
-                      {project.title}
-                    </h3>
-                    <p className="vx-desc">{project.description}</p>
-                    <div className="vx-tags">
-                      {project.tags.map((tag) => (
-                        <span key={tag} className="vx-tag">{tag}</span>
-                      ))}
-                    </div>
-                  </div>
-                  <span className="vx-cta">
-                    {project.linkLabel}
-                    <ArrowUpRight size={18} className="vx-arrow" />
-                  </span>
-                </div>
-              </>
-            ) : (
+            const card = (
               <>
                 <div className="flex items-start justify-between">
                   <div className="rounded-xl bg-foreground/5 p-3 transition-colors group-hover:bg-foreground/10">
@@ -153,8 +107,7 @@ export function Projects() {
                   ))}
                   {project.linkLabel && (
                     <span className="ml-auto flex items-center gap-1 text-xs font-medium text-foreground/70 group-hover:text-site-accent">
-                      {project.linkLabel === "View code" && <Github size={12} />}
-                      {project.linkLabel}
+                                            {project.linkLabel}
                     </span>
                   )}
                 </div>
@@ -164,7 +117,7 @@ export function Projects() {
             return (
               <motion.div
                 key={project.title}
-                className={project.wide || (i === PROJECTS.length - 1 && PROJECTS.filter((x) => !x.wide).length % 2 === 1) ? "sm:col-span-2" : undefined}
+                className={i === PROJECTS.length - 1 && PROJECTS.length % 2 === 1 ? "sm:col-span-2" : undefined}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -175,10 +128,9 @@ export function Projects() {
                 {project.href ? (
                   <a
                     href={project.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={feat ? featClass : cardClass}
-                    {...(feat ? {} : { "data-tilt": true })}
+                    {...(project.href.startsWith("/") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+                    className={cardClass}
+                    data-tilt
                   >
                     {card}
                   </a>
@@ -188,14 +140,6 @@ export function Projects() {
               </motion.div>
             )
           })}
-        </div>
-        <div className="mt-10 flex justify-center">
-          <Link
-            href="/portfolio"
-            className="inline-flex items-center gap-2 rounded-full border border-foreground/20 px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:border-site-accent hover:text-site-accent"
-          >
-            View full portfolio <ArrowUpRight size={16} />
-          </Link>
         </div>
       </div>
     </section>
