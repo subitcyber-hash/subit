@@ -50,7 +50,7 @@ const WORKS: Work[] = [
 
 export default function PortfolioPage() {
   return (
-    <main className="relative min-h-screen overflow-hidden px-5 pb-28 pt-10 sm:px-8">
+    <main className="relative min-h-screen overflow-hidden px-6 pb-28 pt-10">
       <style>{`
         .pf-bg{position:absolute;inset:0;pointer-events:none;background:
           radial-gradient(60% 35% at 50% 0%,color-mix(in srgb,var(--site-accent) 20%,transparent),transparent 70%)}
@@ -71,7 +71,7 @@ export default function PortfolioPage() {
       `}</style>
       <div className="pf-bg" aria-hidden="true" />
 
-      <div className="relative mx-auto max-w-5xl">
+      <div className="relative mx-auto max-w-7xl">
         <Link href="/" className="pf-in mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
           <ArrowLeft size={16} /> Back to home
         </Link>
