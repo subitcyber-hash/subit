@@ -58,6 +58,14 @@ export default function PortfolioPage() {
           radial-gradient(60% 35% at 50% 0%,color-mix(in srgb,var(--site-accent) 20%,transparent),transparent 70%)}
         .pf-in{animation:pf-in .6s cubic-bezier(.16,1,.3,1) both}
         @keyframes pf-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+        .pf-back{display:inline-flex;align-items:center;gap:8px;padding:10px 20px 10px 16px;border-radius:999px;font-size:14px;font-weight:500;
+          color:var(--foreground);text-decoration:none;background:color-mix(in srgb,var(--foreground) 6%,transparent);
+          border:1px solid color-mix(in srgb,var(--foreground) 16%,transparent);transition:border-color .25s,color .25s,background .25s,transform .25s}
+        .pf-back:hover{color:var(--site-accent);border-color:var(--site-accent);background:color-mix(in srgb,var(--site-accent) 12%,transparent)}
+        .pf-back:active{transform:scale(.97)}
+        .pf-back:focus-visible{outline:2px solid var(--site-accent);outline-offset:3px}
+        .pf-back-arrow{transition:transform .25s}
+        .pf-back:hover .pf-back-arrow{transform:translateX(-4px)}
         .pf-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:340px;overflow:hidden;border-radius:24px;
           padding:28px;text-decoration:none;color:#fff;background:#0b0b0c;border:1px solid rgba(255,255,255,.1);isolation:isolate;
           transition:transform .35s cubic-bezier(.16,1,.3,1),border-color .3s,box-shadow .3s}
@@ -74,8 +82,8 @@ export default function PortfolioPage() {
       <div className="pf-bg" aria-hidden="true" />
 
       <div className="relative mx-auto max-w-7xl">
-        <Link href="/" className="pf-in mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
-          <ArrowLeft size={16} /> Back to home
+        <Link href="/" className="pf-back pf-in mb-10">
+          <ArrowLeft size={16} className="pf-back-arrow" /> Back to home
         </Link>
 
         <header className="pf-in mb-12" style={{ animationDelay: ".05s" }}>
