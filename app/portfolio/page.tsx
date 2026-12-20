@@ -93,7 +93,7 @@ export default function PortfolioPage() {
                 href={w.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`pf-card pf-in ${i === 0 ? "sm:col-span-2 sm:min-h-[420px]" : ""}`}
+                className={`pf-card pf-in ${i === WORKS.length - 1 && WORKS.length % 2 === 1 ? "sm:col-span-2" : ""}`}
                 style={{ ["--t" as string]: w.tint, animationDelay: `${0.1 + i * 0.08}s` }}
               >
                 <div className={`pf-media ${w.image ? "" : "plain"}`} style={w.image ? { backgroundImage: `url(${w.image})` } : undefined} aria-hidden="true" />
