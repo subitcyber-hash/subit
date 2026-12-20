@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { motion } from "framer-motion"
 import { ArrowUpRight, Code2, Gamepad2, Globe, Palette, Utensils, Video, Github } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
@@ -187,6 +188,14 @@ export function Projects() {
               </motion.div>
             )
           })}
+        </div>
+        <div className="mt-10 flex justify-center">
+          <Link
+            href="/portfolio"
+            className="inline-flex items-center gap-2 rounded-full border border-foreground/20 px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:border-site-accent hover:text-site-accent"
+          >
+            View full portfolio <ArrowUpRight size={16} />
+          </Link>
         </div>
       </div>
     </section>
