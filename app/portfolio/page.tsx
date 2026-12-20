@@ -31,9 +31,10 @@ const WORKS: Work[] = [
     kind: "Restaurant website",
     description: "A premium contemporary restaurant site: elegant, dark and built around the food, the ingredients and the evening.",
     tags: ["Restaurant", "Web Design", "Landing Page"],
-    href: "https://noire-mbw8.netlify.app/",
+    href: "https://noire.subit.site/",
     cta: "Visit site",
     icon: Utensils,
+    image: "/noire-preview.webp",
     tint: "#d6b98c",
   },
   {

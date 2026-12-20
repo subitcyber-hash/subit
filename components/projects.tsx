@@ -34,7 +34,7 @@ const PROJECTS: Project[] = [
       "Website for a premium contemporary restaurant: an elegant dark design built around the food, the ingredients and the evening.",
     icon: Utensils,
     tags: ["Restaurant", "Web Design", "Landing Page"],
-    href: "https://noire-mbw8.netlify.app/",
+    href: "https://noire.subit.site/",
     linkLabel: "Visit site",
   },
   {
