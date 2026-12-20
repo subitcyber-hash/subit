@@ -45,6 +45,7 @@ const WORKS: Work[] = [
     href: "https://github.com/subitcyber-hash/subit",
     cta: "View code",
     icon: Code2,
+    image: "/hero-bg-1920.webp",
     tint: "#a5d8ff",
   },
 ]
