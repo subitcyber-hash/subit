@@ -15,10 +15,10 @@ export default function Home() {
       <Navbar />
       <Hero />
       <About />
-      <Projects />
-      <Socials />
-      <Terminal />
-      <Contact />
+      <div className="s3d s3d-a"><Projects /></div>
+      <div className="s3d s3d-b"><Socials /></div>
+      <div className="s3d s3d-a"><Terminal /></div>
+      <div className="s3d s3d-c"><Contact /></div>
       <Footer />
     </main>
   )

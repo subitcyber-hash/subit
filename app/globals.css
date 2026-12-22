@@ -463,3 +463,23 @@ html[data-mood='day'] .vx-card { --card: #111; }
   .vx-desc { font-size: 16px; }
 }
 @media (max-width: 360px) { .vx-card { padding: 20px 16px; } .vx-badge { letter-spacing: .1em; } }
+
+/* ---------- Scroll-driven 3D section reveals ----------
+   Pure CSS (animation-timeline: view()), so it runs on the compositor with no JS and no lag.
+   Browsers without support (older Safari/Firefox) simply show the sections normally. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .s3d {
+      --from: perspective(1100px) rotateX(26deg) translate3d(0, 70px, -180px) scale(.94);
+      --to: perspective(1100px) rotateX(-14deg) translate3d(0, -40px, -140px) scale(.96);
+      transform-origin: 50% 100%;
+      animation: s3d-in linear backwards, s3d-out linear forwards;
+      animation-timeline: view(), view();
+      animation-range: entry 0% entry 65%, exit 45% exit 100%;
+    }
+    .s3d-b { --from: perspective(1100px) rotateY(-24deg) translate3d(-60px, 40px, -200px) scale(.94); --to: perspective(1100px) rotateY(18deg) translate3d(50px, -30px, -160px) scale(.96); transform-origin: 0% 50%; }
+    .s3d-c { --from: perspective(1100px) rotateY(24deg) rotateX(10deg) translate3d(60px, 50px, -200px) scale(.94); --to: perspective(1100px) rotateY(-18deg) translate3d(-50px, -30px, -160px) scale(.96); transform-origin: 100% 50%; }
+    @keyframes s3d-in { from { opacity: 0; transform: var(--from); } to { opacity: 1; transform: none; } }
+    @keyframes s3d-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: var(--to); } }
+  }
+}
