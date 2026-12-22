@@ -483,3 +483,7 @@ html[data-mood='day'] .vx-card { --card: #111; }
     @keyframes s3d-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: var(--to); } }
   }
 }
+
+/* three.js scroll scene: fixed behind the page, content sits above it */
+.s3d-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+html[data-mood='day'] .s3d-canvas { display: none; }

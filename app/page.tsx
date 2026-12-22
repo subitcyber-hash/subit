@@ -8,10 +8,13 @@ import { Socials } from "@/components/socials"
 import { Terminal } from "@/components/terminal"
 import { Contact } from "@/components/contact"
 import { Footer } from "@/components/footer"
+import { Scroll3D } from "@/components/scroll-3d"
 
 export default function Home() {
   return (
-    <main className="relative min-h-screen overflow-hidden">
+    <>
+    <Scroll3D />
+    <main className="relative z-[1] min-h-screen overflow-hidden">
       <Navbar />
       <Hero />
       <About />
@@ -21,5 +24,6 @@ export default function Home() {
       <div className="s3d s3d-c"><Contact /></div>
       <Footer />
     </main>
+    </>
   )
 }
