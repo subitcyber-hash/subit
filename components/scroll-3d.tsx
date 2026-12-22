@@ -43,7 +43,7 @@ export function Scroll3D() {
       host.appendChild(canvas)
 
       const scene = new THREE.Scene()
-      scene.fog = new THREE.Fog(0x000000, 12, 70)
+      scene.fog = new THREE.Fog(0x000000, 8, 55)
       const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 200)
 
       const accent = new THREE.Color()
@@ -66,11 +66,11 @@ export function Scroll3D() {
       let seed = 7
       const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
       for (let i = 0; i < (light ? SHAPES_LIGHT : SHAPES); i++) {
-        const mat = new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0.5 })
+        const mat = new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0.32 })
         mats.push(mat)
         const m = new THREE.LineSegments(geos[i % geos.length], mat)
         const side = rnd() < 0.5 ? -1 : 1
-        m.position.set(side * (light ? 3 + rnd() * 6 : 5.5 + rnd() * 11), (rnd() - 0.5) * 12, -rnd() * DEPTH)
+        m.position.set(side * (light ? 6 + rnd() * 8 : 9.5 + rnd() * 12), (rnd() - 0.5) * 12, -rnd() * DEPTH)
         const s = 0.7 + rnd() * 1.6
         m.scale.setScalar(s)
         m.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6)
