@@ -5,10 +5,11 @@ import { useEffect, useRef } from "react"
 // Real three.js background: a tunnel of glowing wireframe shapes + stars. The camera flies forward as you scroll
 // through the page (so every scroll "moves through" the site), with a little mouse parallax.
 // Performance rules: three.js is loaded lazily after the loader finishes, pixel ratio capped at 1.5, ~45 line meshes,
-// rendering pauses when the tab is hidden or the page is not on screen, and it is skipped entirely on phones /
-// reduced-motion / when WebGL is unavailable (the CSS section reveals still work).
+// rendering pauses when the tab is hidden or the page is not on screen, and it is lighter on phones /
+// skipped for reduced-motion / when WebGL is unavailable (the CSS section reveals still work). Phones get a lighter scene.
 
 const SHAPES = 46
+const SHAPES_LIGHT = 22
 const DEPTH = 140 // length of the tunnel in world units
 
 export function Scroll3D() {
@@ -18,7 +19,8 @@ export function Scroll3D() {
     const host = hostRef.current
     if (!host) return
     const mq = (q: string) => window.matchMedia(q).matches
-    if (mq("(prefers-reduced-motion: reduce)") || mq("(max-width: 820px)") || mq("(pointer: coarse)")) return
+    if (mq("(prefers-reduced-motion: reduce)")) return
+    const light = mq("(max-width: 820px)") || mq("(pointer: coarse)") // phones/tablets get a lighter scene
 
     let disposed = false
     let raf = 0
@@ -34,7 +36,7 @@ export function Scroll3D() {
       } catch {
         return // no WebGL: quietly skip
       }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, light ? 1 : 1.5))
       renderer.setClearColor(0x000000, 0)
       const canvas = renderer.domElement
       canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"
@@ -63,12 +65,12 @@ export function Scroll3D() {
       const shapes: { m: import("three").LineSegments; sx: number; sy: number; sz: number }[] = []
       let seed = 7
       const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
-      for (let i = 0; i < SHAPES; i++) {
+      for (let i = 0; i < (light ? SHAPES_LIGHT : SHAPES); i++) {
         const mat = new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0.5 })
         mats.push(mat)
         const m = new THREE.LineSegments(geos[i % geos.length], mat)
         const side = rnd() < 0.5 ? -1 : 1
-        m.position.set(side * (5.5 + rnd() * 11), (rnd() - 0.5) * 12, -rnd() * DEPTH)
+        m.position.set(side * (light ? 3 + rnd() * 6 : 5.5 + rnd() * 11), (rnd() - 0.5) * 12, -rnd() * DEPTH)
         const s = 0.7 + rnd() * 1.6
         m.scale.setScalar(s)
         m.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6)
@@ -77,7 +79,7 @@ export function Scroll3D() {
       }
 
       // stars
-      const N = 700
+      const N = light ? 250 : 700
       const pos = new Float32Array(N * 3)
       for (let i = 0; i < N; i++) {
         pos[i * 3] = (rnd() - 0.5) * 60
