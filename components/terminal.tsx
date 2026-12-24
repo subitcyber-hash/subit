@@ -20,6 +20,15 @@ import {
 
 type Entry = { id: number; cmd: string | null; lines: Line[] }
 
+// scroll through Lenis when it is running (a native smooth scroll would fight it), else natively
+function scrollToEl(t: HTMLElement | null | 0) {
+  if (t === null) return
+  const lenis = window.__lenis
+  if (lenis) lenis.scrollTo(t === 0 ? 0 : t)
+  else if (t === 0) window.scrollTo({ top: 0, behavior: "smooth" })
+  else t.scrollIntoView({ behavior: "smooth" })
+}
+
 const MAX_ENTRIES = 80
 const MAX_HISTORY = 50
 const PROMPT = "subit@site:~$"
@@ -192,7 +201,7 @@ export function Terminal() {
     if ("clear" in result) return clear()
     const fx = secretEffect(clean)
     if (fx === "matrix") window.dispatchEvent(new Event("subit:matrix"))
-    if (fx === "hire") window.setTimeout(() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }), 900)
+    if (fx === "hire") window.setTimeout(() => scrollToEl(document.getElementById("contact")), 900)
 
     const ui = commandEffect(clean)
     let lines = result.lines
@@ -204,8 +213,8 @@ export function Terminal() {
       window.dispatchEvent(new CustomEvent("subit:accent-change", { detail: ui.id }))
     } else if (ui?.type === "goto") {
       const target = ui.id === "home" ? document.body : document.getElementById(ui.id)
-      if (ui.id === "home") window.scrollTo({ top: 0, behavior: "smooth" })
-      else if (target) window.setTimeout(() => target.scrollIntoView({ behavior: "smooth" }), 400)
+      if (ui.id === "home") scrollToEl(0)
+      else if (target) window.setTimeout(() => scrollToEl(target), 400)
       else lines = [{ kind: "text", text: `goto: couldn't find '${ui.id}' on this page.`, tone: "error" }]
     } else if (ui?.type === "sfx") {
       setSfxOn(ui.on)

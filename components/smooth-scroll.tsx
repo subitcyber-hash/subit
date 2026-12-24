@@ -1,87 +1,42 @@
 "use client"
 
 import { useEffect } from "react"
+import Lenis from "lenis"
+import "lenis/dist/lenis.css"
 
-// Buttery "inertia" scrolling for mouse wheels and trackpads: wheel input moves a target position and the
-// page glides toward it. Everything else (keyboard, scrollbar drag, #anchor links, touch) stays native, and
-// scrollable boxes inside the page (terminal, playlist) keep their own scrolling.
-// Off for touch devices and for visitors who prefer reduced motion.
-const EASE_MS = 90 // lower = snappier, higher = floatier
-
-function innerScroller(el: EventTarget | null, dy: number): boolean {
-  let n = el as HTMLElement | null
-  while (n && n !== document.body && n !== document.documentElement) {
-    if (n.nodeType === 1) {
-      const cs = getComputedStyle(n)
-      if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1) {
-        const atTop = n.scrollTop <= 0
-        const atBottom = n.scrollTop + n.clientHeight >= n.scrollHeight - 1
-        if ((dy < 0 && !atTop) || (dy > 0 && !atBottom)) return true
-      }
-      if (n.tagName === "TEXTAREA" || n.tagName === "SELECT") return true
-    }
-    n = n.parentElement
+// Lenis smooth scroll. It runs on top of native scrolling, so sticky, find-in-page, keyboard scrolling and
+// the other scroll-linked effects (hero zoom, three.js scene, section reveals) keep working unchanged.
+// - Touch devices keep native scrolling (Lenis only smooths wheel / trackpad input).
+// - Reduced-motion visitors get no smoothing (Lenis respects it by default).
+// - Held (stopped) while the loading screen is up, then started when `subit:loaded` fires.
+// - Scrollable boxes inside the page (terminal, playlist, textarea) keep their own scrolling.
+// - `window.__lenis` lets other components (e.g. the terminal's `goto`) scroll through Lenis.
+declare global {
+  interface Window {
+    __lenis?: Lenis
   }
-  return false
 }
 
 export function SmoothScroll() {
   useEffect(() => {
-    if (!window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const lenis = new Lenis({
+      autoRaf: true,
+      lerp: 0.085,
+      wheelMultiplier: 1,
+      anchors: true,
+      allowNestedScroll: true,
+    })
+    window.__lenis = lenis
 
-    const maxY = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
-    let target = window.scrollY
-    let current = window.scrollY
-    let lastSet = window.scrollY
-    let raf = 0
-    let last = 0
+    const loaded = !!document.documentElement.dataset.loaded
+    if (!loaded) lenis.stop()
+    const start = () => lenis.start()
+    window.addEventListener("subit:loaded", start, { once: true })
 
-    const frame = (now: number) => {
-      const dt = Math.min(48, now - (last || now))
-      last = now
-      const k = 1 - Math.exp(-dt / EASE_MS)
-      current += (target - current) * k
-      if (Math.abs(target - current) < 0.4) current = target
-      lastSet = Math.round(current * 2) / 2
-      window.scrollTo({ top: lastSet, behavior: "instant" as ScrollBehavior })
-      if (current !== target) raf = requestAnimationFrame(frame)
-      else {
-        raf = 0
-        last = 0
-      }
-    }
-
-    const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || e.metaKey || e.defaultPrevented) return // pinch-zoom / browser zoom
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return // horizontal gestures stay native
-      const unit = e.deltaMode === 1 ? 36 : e.deltaMode === 2 ? window.innerHeight : 1
-      const dy = e.deltaY * unit
-      if (innerScroller(e.target, dy)) return
-      e.preventDefault()
-      if (!raf) {
-        target = current = window.scrollY // pick up from wherever the page really is
-      }
-      target = Math.min(maxY(), Math.max(0, target + dy))
-      if (!raf) raf = requestAnimationFrame(frame)
-    }
-
-    // Scrolled by something else (keyboard, scrollbar, anchor link)? Follow it instead of fighting it.
-    const onScroll = () => {
-      if (Math.abs(window.scrollY - lastSet) > 1.5) {
-        cancelAnimationFrame(raf)
-        raf = 0
-        last = 0
-        target = current = lastSet = window.scrollY
-      }
-    }
-
-    window.addEventListener("wheel", onWheel, { passive: false })
-    window.addEventListener("scroll", onScroll, { passive: true })
     return () => {
-      window.removeEventListener("wheel", onWheel)
-      window.removeEventListener("scroll", onScroll)
-      cancelAnimationFrame(raf)
+      window.removeEventListener("subit:loaded", start)
+      lenis.destroy()
+      if (window.__lenis === lenis) delete window.__lenis
     }
   }, [])
   return null
