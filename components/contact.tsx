@@ -1,8 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { motion } from "framer-motion"
-import { Send, Mail, MapPin, Sparkles, CheckCircle } from "lucide-react"
+import { AnimatePresence, motion } from "framer-motion"
+import { Send, Mail, MapPin, CheckCircle } from "lucide-react"
 
 export function Contact() {
   const [formState, setFormState] = useState({
@@ -213,33 +213,39 @@ export function Contact() {
               <motion.button
                 type="submit"
                 disabled={isSubmitting || isSubmitted}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="group relative w-full overflow-hidden rounded-xl bg-site-accent py-4 font-semibold text-site-accent-fg transition-all hover:shadow-lg hover:shadow-site-accent/25 disabled:cursor-not-allowed disabled:opacity-50"
+                whileHover={isSubmitted ? undefined : { scale: 1.02 }}
+                whileTap={isSubmitted ? undefined : { scale: 0.97 }}
+                className={`send-btn group relative w-full overflow-hidden rounded-xl py-4 font-semibold ${isSubmitted ? "send-btn-done" : "bg-site-accent text-site-accent-fg"} ${isSubmitting ? "send-btn-busy" : ""}`}
               >
-                <span className="relative z-10 flex items-center justify-center gap-2">
-                  {isSubmitting ? (
-                    <>
-                      <motion.span
-                        animate={{ rotate: 360 }}
-                        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                      >
-                        <Sparkles size={18} />
-                      </motion.span>
-                      Sending...
-                    </>
-                  ) : isSubmitted ? (
-                    <>
-                      <CheckCircle size={18} />
-                      Message Sent!
-                    </>
-                  ) : (
-                    <>
-                      <Send size={18} />
-                      Send Message
-                    </>
-                  )}
-                </span>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={isSubmitting ? "sending" : isSubmitted ? "sent" : "idle"}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -14 }}
+                    transition={{ duration: 0.2 }}
+                    className="relative z-10 flex items-center justify-center gap-2"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Send size={18} className="sb-plane sb-plane-loop" />
+                        Sending...
+                      </>
+                    ) : isSubmitted ? (
+                      <>
+                        <CheckCircle size={20} className="sb-check" />
+                        Message Sent!
+                      </>
+                    ) : (
+                      <>
+                        <Send size={18} className="sb-plane" />
+                        Send Message
+                      </>
+                    )}
+                  </motion.span>
+                </AnimatePresence>
+                <span className="sb-bar" aria-hidden="true" />
+                {isSubmitted && <span className="sb-ring" aria-hidden="true" />}
               </motion.button>
             </form>
           </motion.div>

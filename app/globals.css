@@ -487,3 +487,28 @@ html[data-mood='day'] .vx-card { --card: #111; }
 /* three.js scroll scene: fixed behind the page, content sits above it */
 .s3d-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
 html[data-mood='day'] .s3d-canvas { display: none; }
+
+/* Animated "Send Message" button */
+.send-btn { transition: box-shadow .3s ease, background-color .4s ease, color .4s ease; box-shadow: 0 8px 30px -10px color-mix(in srgb, var(--site-accent) 70%, transparent); }
+.send-btn:hover:not(:disabled) { box-shadow: 0 12px 40px -8px color-mix(in srgb, var(--site-accent) 90%, transparent); }
+.send-btn:disabled { cursor: default; }
+.send-btn::before { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); translate: -120% 0; animation: sb-shine 3.4s ease-in-out infinite; pointer-events: none; }
+.send-btn-busy::before, .send-btn-done::before { animation: none; opacity: 0; }
+@keyframes sb-shine { 55%, 100% { translate: 120% 0; } }
+.send-btn:hover:not(:disabled) .sb-plane { animation: sb-fly .75s ease-in-out; }
+@keyframes sb-fly {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  45% { transform: translate(34px, -26px) rotate(8deg); opacity: 0; }
+  46% { transform: translate(-34px, 26px) rotate(0); opacity: 0; }
+  100% { transform: translate(0, 0) rotate(0); opacity: 1; }
+}
+.sb-plane-loop { animation: sb-fly 1s ease-in-out infinite !important; }
+.sb-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: rgba(0,0,0,.35); transform-origin: left; transform: scaleX(0); }
+.send-btn-busy .sb-bar { animation: sb-load 1.4s ease-in-out infinite; }
+@keyframes sb-load { 0% { transform: scaleX(0); transform-origin: left; } 50% { transform: scaleX(1); transform-origin: left; } 51% { transform-origin: right; } 100% { transform: scaleX(0); transform-origin: right; } }
+.send-btn-done { background: #34d399; color: #052e1b; box-shadow: 0 10px 36px -8px rgba(52,211,153,.7); }
+.sb-check { animation: sb-pop .55s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes sb-pop { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1) rotate(0); } }
+.sb-ring { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px; border-radius: 50%; border: 2px solid rgba(5,46,27,.5); animation: sb-ripple .9s ease-out both; pointer-events: none; }
+@keyframes sb-ripple { to { transform: scale(40); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .send-btn::before, .sb-plane, .sb-plane-loop, .sb-bar, .sb-ring, .sb-check { animation: none !important; } }
