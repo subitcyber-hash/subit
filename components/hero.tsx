@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react"
 import { motion } from "framer-motion"
 import { Instagram, ChevronDown } from "lucide-react"
 import { OilButton } from "@/components/oil-button"
-import SwarmCursor from "@/components/swarm-cursor"
+import { HeroClouds } from "@/components/hero-clouds"
 import { LiveStrip } from "@/components/live-strip"
 
 const IG_URL = "https://instagram.com/subynxz" // main account
@@ -34,19 +34,6 @@ export function Hero() {
     }
   }, [])
 
-  // The swarm takes on the site accent color when it rushes / on click, and follows accent changes.
-  const [accent, setAccent] = useState("#A5D8FF")
-  useEffect(() => {
-    const read = () => {
-      const v = getComputedStyle(document.documentElement).getPropertyValue("--site-accent").trim()
-      if (v) setAccent(v)
-    }
-    read()
-    const on = () => requestAnimationFrame(read)
-    window.addEventListener("subit:accent-change", on)
-    return () => window.removeEventListener("subit:accent-change", on)
-  }, [])
-
   // Scroll-linked zoom: the artwork slowly pushes in and fades to dark as you scroll down, melting into the next section.
   // Direct transform/opacity writes on two layers, once per frame, only while the hero is on screen.
   const sectionRef = useRef<HTMLElement>(null)
@@ -55,14 +42,14 @@ export function Hero() {
     if (!sec || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const art = sec.querySelector<HTMLElement>("[data-hero-art]")
     const dark = sec.querySelector<HTMLElement>("[data-hero-dark]")
-    if (!art || !dark) return
+    if (!dark) return
     let raf = 0
     let visible = true
     const update = () => {
       raf = 0
       const h = sec.offsetHeight || 1
       const p = Math.max(0, Math.min(1, window.scrollY / h))
-      art.style.transform = `translate3d(0, ${(p * 70).toFixed(1)}px, 0) scale(${(1.1 + p * 0.4).toFixed(3)})`
+      if (art) art.style.transform = `translate3d(0, ${(p * 70).toFixed(1)}px, 0) scale(${(1.1 + p * 0.4).toFixed(3)})`
       dark.style.opacity = (p * 0.75).toFixed(3)
     }
     const onScroll = () => {
@@ -88,24 +75,12 @@ export function Hero() {
       {/* ── Background ── */}
       <div className="absolute inset-0">
 
-        {/* Artwork: a 1920px copy (the 5464px original was heavy to decode), no live blur filter (expensive) —
-            darkening is done by the overlay below. moves this layer with the mouse (transform only). */}
-        <div
-          data-hero-art
-          className="absolute inset-0"
-          style={{
-            backgroundImage: "url('/hero-bg-1920.webp')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            transform: "scale(1.1)",
-            willChange: "transform",
-          }}
-        />
+        <HeroClouds active={ready} />
 
-        <div className="absolute inset-0 bg-black/62" />
+        <div className="absolute inset-0 bg-black/12" />
         {/* darkens as you scroll away (see the scroll effect above) */}
         <div data-hero-dark className="absolute inset-0 bg-black" style={{ opacity: 0 }} />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/80" />
 
 
         {/* 2 static glow orbs instead of 4 animated — massive perf win */}
@@ -140,21 +115,6 @@ export function Hero() {
         <span className="hf-side hf-right">SUBIT · 2026</span>
       </div>
 
-      {/* ── Swarm: a particle swarm follows the cursor behind the whole hero; it pours around the buttons ── */}
-      <SwarmCursor
-        key={ready ? "swarm-in" : "swarm-pre"}
-        className="relative z-10 w-full"
-        style={{ height: "auto" }}
-        count={isMobile ? 320 : 800}
-        size={isMobile ? 2.2 : 2.6}
-        spread={isMobile ? 70 : 100}
-        swirl={0.6}
-        clickEffect="burst"
-        color="#ffffff"
-        accentColor={accent}
-        idle="roam"
-      >
-      <div className="relative flex min-h-screen w-full items-center justify-center">
       {/* ── Main Content ── */}
       {/* No-JS: never leave the hero hidden */}
       <noscript>
@@ -230,8 +190,6 @@ export function Hero() {
           <ChevronDown size={20} />
         </motion.a>
       </motion.div>
-      </div>
-      </SwarmCursor>
     </section>
   )
 }
