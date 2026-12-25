@@ -520,5 +520,5 @@ html[data-lp] .mp-pill { background: rgba(10, 10, 10, 0.92) !important; }
 
 /* Full-site Vanta clouds (fixed behind everything) with a dim layer for text contrast */
 .site-clouds { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-.site-clouds-dim { background: rgba(0, 0, 0, 0.58); }
+.site-clouds-dim { background: rgba(0, 0, 0, 0.46); }
 html[data-mood='day'] .site-clouds-dim { background: rgba(255, 255, 255, 0.3); }

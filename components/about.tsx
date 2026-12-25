@@ -159,7 +159,6 @@ function FlipCard() {
 export function About() {
   return (
     <section id="about" className="relative py-24">
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-foreground/[0.02] to-transparent" />
 
       <div className="relative mx-auto max-w-7xl px-6">
         <div className="grid gap-16 lg:grid-cols-2 lg:gap-20">

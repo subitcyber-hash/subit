@@ -49,7 +49,7 @@ const CSS = `
 .ls-giant span{display:block;line-height:.95;font-size:clamp(90px,24vw,420px);color:color-mix(in srgb,var(--foreground) 42%,transparent);will-change:transform,opacity;white-space:nowrap}
 
 /* ---- 4. expanding light panel ---- */
-.ls-panel-stick{background:#050505}
+.ls-panel-stick{background:transparent}
 .ls-panel{position:absolute;inset:0;background:#ececec;color:#0b0b0b;will-change:clip-path;clip-path:inset(0 40% 0 40%)}
 .ls-panel-inner{position:absolute;inset:0;padding:0 6vw}
 .ls-panel h2{position:absolute;right:6vw;top:15vh;text-align:right;font-size:clamp(30px,5.2vw,86px);color:#0b0b0b;margin:0;will-change:transform,opacity}

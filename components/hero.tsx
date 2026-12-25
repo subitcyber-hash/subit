@@ -71,33 +71,6 @@ export function Hero() {
   return (
     <section ref={sectionRef} id="home" className="relative flex min-h-screen items-center justify-center overflow-hidden">
 
-      {/* ── Background ── */}
-      <div className="absolute inset-0">
-
-        <div className="absolute inset-0 bg-black/12" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-transparent" />
-
-
-        {/* 2 static glow orbs instead of 4 animated — massive perf win */}
-        <div
-          className="absolute -left-60 -top-60 h-[500px] w-[500px] rounded-full pointer-events-none"
-          style={{ background: "radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%)" }}
-        />
-        <div
-          className="absolute -bottom-60 -right-60 h-[600px] w-[600px] rounded-full pointer-events-none"
-          style={{ background: "radial-gradient(circle, rgba(59,130,246,0.10) 0%, transparent 70%)" }}
-        />
-        {/* One subtle center pulse — only 1 animated orb */}
-        <motion.div
-          className="absolute left-1/2 top-1/2 h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none"
-          style={{ background: "radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%)", willChange: "transform, opacity" }}
-          animate={isMobile ? { scale: 1, opacity: 0.5 } : { scale: [1, 1.3, 1], opacity: [0.3, 0.7, 0.3] }}
-          transition={isMobile ? { duration: 0 } : { duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        />
-
-
-      </div>
-
       {/* ── Main Content ── */}
       {/* No-JS: never leave the hero hidden */}
       <noscript>

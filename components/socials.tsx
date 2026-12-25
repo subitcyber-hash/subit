@@ -83,7 +83,6 @@ const socials = [
 export function Socials() {
   return (
     <section id="socials" className="relative py-24">
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-foreground/[0.02] to-transparent" />
 
       <div className="relative mx-auto max-w-7xl px-6">
         <motion.div
