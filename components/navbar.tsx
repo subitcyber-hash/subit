@@ -67,8 +67,8 @@ export function Navbar() {
           className="nav-pill grid grid-cols-[auto_1fr_auto] items-center gap-4 rounded-full px-5 py-2.5"
           style={{
             background: "rgba(255,255,255,0.07)",
-            backdropFilter: "blur(18px)",
-            WebkitBackdropFilter: "blur(18px)",
+            backdropFilter: "blur(6px)",
+            WebkitBackdropFilter: "blur(6px)",
             boxShadow: scrolled
               ? "0 12px 40px rgba(0,0,0,0.5), 0 0 0 0.5px rgba(255,255,255,0.3), inset 0 1.5px 1px rgba(255,255,255,0.4), inset 0 -1px 1px rgba(255,255,255,0.08)"
               : "0 6px 24px rgba(0,0,0,0.35), 0 0 0 0.5px rgba(255,255,255,0.22), inset 0 1.5px 1px rgba(255,255,255,0.3), inset 0 -1px 1px rgba(255,255,255,0.06)",
@@ -172,8 +172,8 @@ export function Navbar() {
               style={{
                 transformOrigin: "top center",
                 background: "rgba(255,255,255,0.07)",
-                backdropFilter: "blur(16px)",
-                WebkitBackdropFilter: "blur(16px)",
+                backdropFilter: "blur(6px)",
+                WebkitBackdropFilter: "blur(6px)",
                 boxShadow:
                   "0 24px 60px -12px rgba(0,0,0,0.6), 0 0 0 0.5px rgba(255,255,255,0.28), inset 0 1.5px 1px rgba(255,255,255,0.45), inset 0 -1px 1px rgba(255,255,255,0.1), inset 1px 0 1px rgba(255,255,255,0.15), inset -1px 0 1px rgba(255,255,255,0.15)",
               }}
