@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react"
 import { motion } from "framer-motion"
 import { Instagram, ChevronDown } from "lucide-react"
 import { OilButton } from "@/components/oil-button"
-import { HeroReveal } from "@/components/hero-reveal"
+import SwarmCursor from "@/components/swarm-cursor"
 import { LiveStrip } from "@/components/live-strip"
 
 const IG_URL = "https://instagram.com/subynxz" // main account
@@ -32,6 +32,19 @@ export function Hero() {
       window.removeEventListener("subit:loaded", on)
       window.clearTimeout(t)
     }
+  }, [])
+
+  // The swarm takes on the site accent color when it rushes / on click, and follows accent changes.
+  const [accent, setAccent] = useState("#A5D8FF")
+  useEffect(() => {
+    const read = () => {
+      const v = getComputedStyle(document.documentElement).getPropertyValue("--site-accent").trim()
+      if (v) setAccent(v)
+    }
+    read()
+    const on = () => requestAnimationFrame(read)
+    window.addEventListener("subit:accent-change", on)
+    return () => window.removeEventListener("subit:accent-change", on)
   }, [])
 
   // Scroll-linked zoom: the artwork slowly pushes in and fades to dark as you scroll down, melting into the next section.
@@ -90,8 +103,6 @@ export function Hero() {
         />
 
         <div className="absolute inset-0 bg-black/62" />
-        {/* second image, revealed under the cursor */}
-        <HeroReveal />
         {/* darkens as you scroll away (see the scroll effect above) */}
         <div data-hero-dark className="absolute inset-0 bg-black" style={{ opacity: 0 }} />
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80" />
@@ -129,6 +140,21 @@ export function Hero() {
         <span className="hf-side hf-right">SUBIT · 2026</span>
       </div>
 
+      {/* ── Swarm: a particle swarm follows the cursor behind the whole hero; it pours around the buttons ── */}
+      <SwarmCursor
+        key={ready ? "swarm-in" : "swarm-pre"}
+        className="relative z-10 w-full"
+        style={{ height: "auto" }}
+        count={isMobile ? 320 : 800}
+        size={isMobile ? 2.2 : 2.6}
+        spread={isMobile ? 70 : 100}
+        swirl={0.6}
+        clickEffect="burst"
+        color="#ffffff"
+        accentColor={accent}
+        idle="roam"
+      >
+      <div className="relative flex min-h-screen w-full items-center justify-center">
       {/* ── Main Content ── */}
       {/* No-JS: never leave the hero hidden */}
       <noscript>
@@ -204,6 +230,8 @@ export function Hero() {
           <ChevronDown size={20} />
         </motion.a>
       </motion.div>
+      </div>
+      </SwarmCursor>
     </section>
   )
 }
