@@ -512,3 +512,8 @@ html[data-mood='day'] .s3d-canvas { display: none; }
 .sb-ring { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px; border-radius: 50%; border: 2px solid rgba(5,46,27,.5); animation: sb-ripple .9s ease-out both; pointer-events: none; }
 @keyframes sb-ripple { to { transform: scale(40); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .send-btn::before, .sb-plane, .sb-plane-loop, .sb-bar, .sb-ring, .sb-check { animation: none !important; } }
+
+/* while the light "panel" section fills the screen, keep the floating UI readable */
+html[data-lp] .nav-pill { background: rgba(10, 10, 10, 0.9) !important; box-shadow: 0 10px 30px -8px rgba(0,0,0,.45) !important; }
+html[data-lp] .nav-pill [class*='text-foreground'], html[data-lp] .nav-pill a:not([class*='bg-']) { color: #f4f4f5; }
+html[data-lp] .mp-pill { background: rgba(10, 10, 10, 0.92) !important; }

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Geist, Geist_Mono, Anton } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import { ageYears, ageArticle } from '@/lib/age'
@@ -19,6 +19,8 @@ const geist = Geist({
   subsets: ["latin"],
   variable: "--font-geist-sans"
 });
+
+const anton = Anton({ subsets: ["latin"], weight: "400", variable: "--font-anton", display: "swap" })
 
 const geistMono = Geist_Mono({ 
   subsets: ["latin"],
@@ -118,7 +120,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} bg-background`} suppressHydrationWarning>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${anton.variable} bg-background`} suppressHydrationWarning>
       <head>
         <link rel="preload" as="image" href="/profile.jpg" fetchPriority="high" />
         <script dangerouslySetInnerHTML={{ __html: ACCENT_INIT_SCRIPT + MOOD_INIT_SCRIPT }} />
