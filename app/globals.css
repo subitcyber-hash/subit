@@ -517,3 +517,8 @@ html[data-mood='day'] .s3d-canvas { display: none; }
 html[data-lp] .nav-pill { background: rgba(10, 10, 10, 0.9) !important; box-shadow: 0 10px 30px -8px rgba(0,0,0,.45) !important; }
 html[data-lp] .nav-pill [class*='text-foreground'], html[data-lp] .nav-pill a:not([class*='bg-']) { color: #f4f4f5; }
 html[data-lp] .mp-pill { background: rgba(10, 10, 10, 0.92) !important; }
+
+/* Full-site Vanta clouds (fixed behind everything) with a dim layer for text contrast */
+.site-clouds { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.site-clouds-dim { background: rgba(0, 0, 0, 0.58); }
+html[data-mood='day'] .site-clouds-dim { background: rgba(255, 255, 255, 0.3); }

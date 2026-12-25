@@ -1,12 +1,24 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
-// Vanta animated clouds as the hero background. Vanta needs three r121 (installed as "three121"); both load lazily
+// Vanta animated clouds as the fixed full-site background. Vanta needs three r121 (installed as "three121"); both load lazily
 // after the loader opens. The effect is destroyed while the hero is off screen (it is a heavy shader) and rebuilt on return.
 // Static sky gradient is the fallback (reduced motion / no WebGL / before load).
-export function HeroClouds({ active }: { active: boolean }) {
+export function HeroClouds() {
   const el = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(false)
+
+  useEffect(() => {
+    if (document.documentElement.dataset.loaded === "1") return setActive(true)
+    const on = () => setActive(true)
+    window.addEventListener("subit:loaded", on, { once: true })
+    const t = window.setTimeout(on, 9000)
+    return () => {
+      window.removeEventListener("subit:loaded", on)
+      window.clearTimeout(t)
+    }
+  }, [])
 
   useEffect(() => {
     const host = el.current
@@ -66,11 +78,9 @@ export function HeroClouds({ active }: { active: boolean }) {
   }, [active])
 
   return (
-    <div
-      ref={el}
-      aria-hidden="true"
-      className="absolute inset-0"
-      style={{ background: "linear-gradient(180deg,#3f7fa8 0%,#68b8d7 55%,#adc1de 100%)" }}
-    />
+    <div aria-hidden="true" className="site-clouds">
+      <div ref={el} className="absolute inset-0" style={{ background: "linear-gradient(180deg,#3f7fa8 0%,#68b8d7 55%,#adc1de 100%)" }} />
+      <div className="site-clouds-dim absolute inset-0" />
+    </div>
   )
 }

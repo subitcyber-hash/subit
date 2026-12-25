@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from "react"
 import { motion } from "framer-motion"
 import { Instagram, ChevronDown } from "lucide-react"
 import { OilButton } from "@/components/oil-button"
-import { HeroClouds } from "@/components/hero-clouds"
 import { LiveStrip } from "@/components/live-strip"
 
 const IG_URL = "https://instagram.com/subynxz" // main account
@@ -75,12 +74,8 @@ export function Hero() {
       {/* ── Background ── */}
       <div className="absolute inset-0">
 
-        <HeroClouds active={ready} />
-
         <div className="absolute inset-0 bg-black/12" />
-        {/* darkens as you scroll away (see the scroll effect above) */}
-        <div data-hero-dark className="absolute inset-0 bg-black" style={{ opacity: 0 }} />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/80" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-transparent" />
 
 
         {/* 2 static glow orbs instead of 4 animated — massive perf win */}
@@ -102,11 +97,6 @@ export function Hero() {
 
 
       </div>
-
-      {/* Bottom fade — blends the hero into the About section */}
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-2/5 bg-gradient-to-b from-transparent via-background/70 to-background"
-      />
 
       {/* cinematic frame: corner brackets + vertical Japanese caption (decoration only) */}
       <div className="hero-frame pointer-events-none absolute inset-6 z-[6] hidden sm:block" aria-hidden="true">

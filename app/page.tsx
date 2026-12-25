@@ -8,12 +8,12 @@ import { Socials } from "@/components/socials"
 import { Terminal } from "@/components/terminal"
 import { Contact } from "@/components/contact"
 import { Footer } from "@/components/footer"
-import { Scroll3D } from "@/components/scroll-3d"
+import { HeroClouds as SiteClouds } from "@/components/hero-clouds"
 
 export default function Home() {
   return (
     <>
-    <Scroll3D />
+    <SiteClouds />
     <main className="relative z-[1] min-h-screen overflow-x-clip">
       <Navbar />
       <Hero />
