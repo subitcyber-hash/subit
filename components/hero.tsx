@@ -98,13 +98,6 @@ export function Hero() {
 
       </div>
 
-      {/* cinematic frame: corner brackets + vertical Japanese caption (decoration only) */}
-      <div className="hero-frame pointer-events-none absolute inset-6 z-[6] hidden sm:block" aria-hidden="true">
-        <i className="hf-c hf-tl" /><i className="hf-c hf-tr" /><i className="hf-c hf-bl" /><i className="hf-c hf-br" />
-        <span className="hf-side hf-left">放浪 · WANDERER</span>
-        <span className="hf-side hf-right">SUBIT · 2026</span>
-      </div>
-
       {/* ── Main Content ── */}
       {/* No-JS: never leave the hero hidden */}
       <noscript>
@@ -117,17 +110,6 @@ export function Hero() {
         className={`${ready ? "" : "hero-pre "}relative z-10 mx-auto max-w-7xl px-6 text-center`}
         style={{ visibility: ready ? "visible" : "hidden" }}
       >
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mb-6 flex justify-center"
-        >
-          <span className="glass-light rounded-full px-4 py-1.5 text-xs font-medium uppercase tracking-[0.2em] text-white/60">
-            Coding · Web Design · Video Editing · Graphic Design
-          </span>
-        </motion.div>
 
         <motion.h1
           initial={{ opacity: 0, y: 40 }}
