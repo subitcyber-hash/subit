@@ -57,17 +57,7 @@ export function HeroClouds() {
             minHeight: 200,
             minWidth: 200,
             speed: 1.2,
-            // the shader is the cost: render it at a much lower resolution (the clouds are soft anyway)
-            scale: 5,
-            scaleMobile: 16,
           })
-          // …and draw every other frame (30fps). The sky drifts slowly, so it looks the same but costs half.
-          const r = (effect as unknown as { renderer: { render: (...a: unknown[]) => void } }).renderer
-          const draw = r.render.bind(r)
-          let n = 0
-          r.render = (...a: unknown[]) => {
-            if ((n++ & 1) === 0) draw(...a)
-          }
         }
         start()
       })

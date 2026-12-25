@@ -159,8 +159,8 @@ export function MusicPlayer() {
             className="absolute bottom-full right-0 mb-3 flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-white whitespace-nowrap"
             style={{
               background: "rgba(40,40,42,0.55)",
-              backdropFilter: "blur(6px)",
-              WebkitBackdropFilter: "blur(6px)",
+              backdropFilter: "blur(20px) saturate(180%)",
+              WebkitBackdropFilter: "blur(20px) saturate(180%)",
               boxShadow: "0 8px 24px rgba(0,0,0,0.4), 0 0 0 0.5px rgba(255,255,255,0.28), inset 0 1.5px 1px rgba(255,255,255,0.4), inset 0 -1px 1px rgba(255,255,255,0.08)",
             }}
           >
@@ -190,8 +190,8 @@ export function MusicPlayer() {
             className="mp-pill flex items-center gap-3 rounded-full px-4 py-3 text-white transition-colors hover:bg-white/10"
             style={{
               background: "rgba(40,40,42,0.5)",
-              backdropFilter: "blur(6px)",
-              WebkitBackdropFilter: "blur(6px)",
+              backdropFilter: "blur(20px) saturate(180%)",
+              WebkitBackdropFilter: "blur(20px) saturate(180%)",
               boxShadow: "0 8px 24px rgba(0,0,0,0.4), 0 0 0 0.5px rgba(255,255,255,0.28), inset 0 1.5px 1px rgba(255,255,255,0.4), inset 0 -1px 1px rgba(255,255,255,0.08)",
             }}
             whileHover={{ scale: 1.05 }}
