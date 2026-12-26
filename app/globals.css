@@ -518,10 +518,16 @@ html[data-lp] .nav-pill { background: rgba(10, 10, 10, 0.9) !important; box-shad
 html[data-lp] .nav-pill [class*='text-foreground'], html[data-lp] .nav-pill a:not([class*='bg-']) { color: #f4f4f5; }
 html[data-lp] .mp-pill { background: rgba(10, 10, 10, 0.92) !important; }
 
-/* Full-site Vanta clouds (fixed behind everything) with a dim layer for text contrast */
-.site-clouds { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-.site-clouds-dim { background: rgba(0, 0, 0, 0.46); }
-html[data-mood='day'] .site-clouds-dim { background: rgba(255, 255, 255, 0.3); }
+/* Full-site 3D particle field (three.js) + a soft accent glow that follows the cursor */
+.site-scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; overflow: hidden; background:
+  radial-gradient(1200px 700px at 78% 8%, color-mix(in srgb, var(--site-accent) 9%, transparent), transparent 65%),
+  radial-gradient(900px 600px at 8% 92%, color-mix(in srgb, var(--site-accent) 6%, transparent), transparent 65%); }
+.site-scene[data-ready='1'] { opacity: 1; }
+.site-scene canvas { display: block; }
+.site-glow { position: absolute; left: 0; top: 0; width: 600px; height: 600px; border-radius: 50%; will-change: transform;
+  background: radial-gradient(circle, color-mix(in srgb, var(--site-accent) 16%, transparent) 0%, transparent 62%); mix-blend-mode: screen; }
+html[data-mood='day'] .site-glow { display: none; }
+@media (pointer: coarse) { .site-glow { display: none; } }
 
 /* Section rail (right edge). mix-blend-mode keeps it visible on both the dark clouds and the light panel. */
 .scroll-rail { position: fixed; right: 20px; top: 50%; transform: translateY(-50%); z-index: 45; display: none; flex-direction: column; gap: 6px; mix-blend-mode: difference; opacity: 0; transition: opacity .8s ease; }

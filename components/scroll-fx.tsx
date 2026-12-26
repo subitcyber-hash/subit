@@ -4,8 +4,7 @@ import { useEffect, useState } from "react"
 
 // GSAP ScrollTrigger layer, synced to Lenis (ScrollTrigger.update on every Lenis scroll event):
 //  1. a side "section rail" — dots that light up for the section you are in; click one to glide there
-//  2. depth: the cloud sky drifts up and slowly zooms as you scroll the page (compositor transform only, scrubbed)
-// Loads gsap lazily after the loader opens, and skips the motion for reduced-motion visitors (the rail still works).
+// Loads gsap lazily after the loader opens.
 const SECTIONS = [
   { id: "home", label: "Home" },
   { id: "what", label: "What I make" },
@@ -55,29 +54,11 @@ export function ScrollFx() {
         }),
       )
 
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      const sky = document.querySelector<HTMLElement>(".site-clouds")
-      let tween: gsap.core.Tween | undefined
-      if (sky && !reduce) {
-        tween = gsap.fromTo(
-          sky,
-          { yPercent: 0, scale: 1.12, transformOrigin: "50% 50%" },
-          {
-            yPercent: -5,
-            scale: 1.3,
-            ease: "none",
-            scrollTrigger: { trigger: document.body, start: 0, end: "max", scrub: 1 },
-          },
-        )
-      }
       ScrollTrigger.refresh()
 
       cleanup = () => {
         off?.()
         triggers.forEach((t) => t.kill())
-        tween?.scrollTrigger?.kill()
-        tween?.kill()
-        if (sky) gsap.set(sky, { clearProps: "all" })
       }
     }
 

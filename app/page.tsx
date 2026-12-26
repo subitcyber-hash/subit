@@ -9,12 +9,12 @@ import { Terminal } from "@/components/terminal"
 import { Contact } from "@/components/contact"
 import { Footer } from "@/components/footer"
 import { ScrollFx } from "@/components/scroll-fx"
-import { HeroClouds as SiteClouds } from "@/components/hero-clouds"
+import { SiteScene } from "@/components/site-scene"
 
 export default function Home() {
   return (
     <>
-    <SiteClouds />
+    <SiteScene />
     <ScrollFx />
     <main className="relative z-[1] min-h-screen overflow-x-clip">
       <Navbar />
