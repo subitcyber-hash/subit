@@ -2,88 +2,69 @@
 
 import { useEffect, useRef } from "react"
 
-// Full-site 3D background (three.js): a deep field of glowing particles drifting toward you, wrapped in z so it never ends.
-//  - the cursor is a magnet: particles near it are pulled in, spun into a swirling cluster, grow and take the accent colour
-//  - click / tap sends a shockwave ring through the field
-//  - scrolling flies you forward through the field
-// Everything is done in the vertex shader (one draw call, no per-frame CPU work per particle). Loads after the loader opens,
-// pauses when the tab is hidden, adapts count to the device, and renders one still frame for reduced-motion visitors.
+// Full-site 3D background (three.js): a wireframe "blueprint" terrain that rolls away to a fogged horizon.
+//  - the surface undulates on its own (layered sine waves) and the whole grid glides toward you as you scroll
+//  - the cursor lifts a swell in the surface, throws ripples outward, and lights the lines near it in the accent colour
+//  - click / tap sends a shockwave ring across the grid
+// All displacement and colouring happens in the vertex/fragment shaders (two draw calls' worth of line geometry, no per-frame
+// CPU work per vertex). Loads after the loader opens, pauses when the tab is hidden, scales the grid down on phones, and
+// renders a single still frame for reduced-motion visitors.
+const CELL = 1.6
+
 const VERT = /* glsl */ `
 uniform float uTime;
 uniform float uScroll;
-uniform float uPx;
-uniform float uAspect;
-uniform float uTan;
-uniform float uCamZ;
+uniform float uAmp;
 uniform vec2 uMouse;
 uniform vec2 uPulseXY;
 uniform float uPulseAge;
-uniform float uBase;
-attribute vec3 aBase;
-attribute float aSeed;
+attribute vec2 aPos;
+varying float vH;
 varying float vNear;
-varying float vFade;
-varying float vTw;
+varying float vFog;
+
+float surface(vec2 p, float t) {
+  float h = sin(p.x * 0.16 + t * 0.55) * cos(p.y * 0.13 - t * 0.4) * 1.3;
+  h += sin(p.x * 0.37 - p.y * 0.29 + t * 0.9) * 0.5;
+  h += sin(length(p) * 0.21 - t * 0.7) * 0.6;
+  return h;
+}
 
 void main() {
-  vec3 p = aBase;
-  p.z = mod(p.z + uTime * 0.8 + uScroll, 42.0) - 34.0;
-  p.x += sin(uTime * 0.33 + aSeed * 6.2831) * 0.7 + sin(p.y * 0.35 + uTime * 0.2) * 0.45;
-  p.y += cos(uTime * 0.27 + aSeed * 12.9898) * 0.7 + cos(p.x * 0.3 + uTime * 0.17) * 0.4;
+  float z = aPos.y + mod(uScroll, ${CELL.toFixed(2)});
+  float h = surface(vec2(aPos.x, z - uScroll), uTime) * uAmp;
 
-  float d = uCamZ - p.z;
-  float halfH = uTan * d;
-  vec2 mw = uMouse * vec2(uAspect, 1.0) * halfH;
+  vec2 q = vec2(aPos.x, z);
+  float md = length(q - uMouse);
+  float swell = exp(-md * md / 38.0);
+  h += swell * 2.6 + sin(md * 1.9 - uTime * 4.5) * exp(-md * 0.28) * 0.6;
 
-  // cursor magnet: pull in + swirl around the cursor, with a radius that scales with depth
-  float R = halfH * 0.42;
-  vec2 rel = p.xy - mw;
-  float f = 1.0 - smoothstep(0.0, R, length(rel));
-  float ang = f * f * 2.4 + f * uTime * 0.55 * (0.4 + aSeed);
-  float c = cos(ang), s = sin(ang);
-  rel = mat2(c, -s, s, c) * rel * (1.0 - 0.8 * f);
-  p.xy = mw + rel;
-  p.z += f * 2.6;
-
-  // click shockwave
   float ring = 0.0;
-  if (uPulseAge < 2.2) {
-    vec2 pw = uPulseXY * vec2(uAspect, 1.0) * halfH;
-    vec2 pr = p.xy - pw;
-    float pd = length(pr);
-    float front = uPulseAge * halfH * 0.95;
-    ring = exp(-pow((pd - front) / (halfH * 0.11), 2.0)) * (1.0 - uPulseAge / 2.2);
-    p.xy += normalize(pr + 1e-4) * ring * halfH * 0.18;
-    p.z += ring * 2.0;
+  if (uPulseAge < 2.6) {
+    float pd = length(q - uPulseXY);
+    float e = (pd - uPulseAge * 24.0) / 2.4;
+    ring = exp(-e * e) * (1.0 - uPulseAge / 2.6);
+    h += ring * 3.2;
   }
 
-  vec4 mv = viewMatrix * vec4(p, 1.0);
-  gl_Position = projectionMatrix * mv;
-
-  float near = clamp(f + ring * 0.9, 0.0, 1.0);
-  float size = (0.55 + aSeed * 0.9) * (1.0 + near * 2.6);
-  gl_PointSize = max(1.4, size * 110.0 * uPx / -mv.z);
-
-  vNear = near;
-  vTw = 0.65 + 0.35 * sin(uTime * 2.0 + aSeed * 40.0);
-  vFade = smoothstep(-34.0, -24.0, p.z) * (1.0 - smoothstep(5.0, 8.0, p.z)) * uBase;
+  vH = h;
+  vNear = clamp(swell + ring, 0.0, 1.0);
+  vFog = smoothstep(-96.0, -16.0, z) * (1.0 - smoothstep(12.0, 22.0, z)) * (1.0 - smoothstep(38.0, 76.0, abs(aPos.x)));
+  gl_Position = projectionMatrix * viewMatrix * vec4(aPos.x, h, z, 1.0);
 }`
 
 const FRAG = /* glsl */ `
 uniform vec3 uColor;
 uniform vec3 uAccent;
-uniform float uDay;
+uniform float uGain;
+varying float vH;
 varying float vNear;
-varying float vFade;
-varying float vTw;
+varying float vFog;
 void main() {
-  float d = length(gl_PointCoord - 0.5);
-  float a = smoothstep(0.5, 0.0, d);
-  a = a * a * (1.0 + 1.6 * smoothstep(0.25, 0.0, d)); // bright core, soft halo
-  vec3 col = mix(uColor, uAccent, smoothstep(0.0, 0.8, vNear));
-  float gain = 0.55 + vNear * 1.5;
-  float alpha = a * vFade * vTw * (0.4 + 0.6 * vNear + 0.25);
-  gl_FragColor = vec4(col * gain, clamp(alpha, 0.0, 1.0));
+  float crest = smoothstep(-0.6, 2.2, vH);
+  vec3 col = mix(uColor, uAccent, smoothstep(0.0, 0.7, vNear + crest * 0.25));
+  float a = vFog * (0.2 + 0.2 * crest + 0.6 * vNear) * uGain;
+  gl_FragColor = vec4(col * (0.8 + vNear * 1.2), clamp(a, 0.0, 1.0));
 }`
 
 export function SiteScene() {
@@ -101,50 +82,60 @@ export function SiteScene() {
       if (dead) return
       let renderer: InstanceType<typeof THREE.WebGLRenderer>
       try {
-        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: "high-performance" })
+        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" })
       } catch {
         return // no WebGL: the plain dark page is the fallback
       }
       const coarse = window.matchMedia("(pointer: coarse)").matches
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      const count = coarse ? 3800 : 9500
-      const px = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 1.75)
-      renderer.setPixelRatio(px)
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2))
       renderer.setClearColor(0x000000, 0)
       el.appendChild(renderer.domElement)
 
-      const FOV = 60
+      const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 220)
+      const camBase = new THREE.Vector3(0, 8.5, 24)
+      camera.position.copy(camBase)
+      const look = new THREE.Vector3(0, -1.5, -30)
+      camera.lookAt(look)
       const scene = new THREE.Scene()
-      const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 80)
-      camera.position.z = 10
 
-      const geo = new THREE.BufferGeometry()
-      const base = new Float32Array(count * 3)
-      const seed = new Float32Array(count)
-      for (let i = 0; i < count; i++) {
-        base[i * 3] = (Math.random() * 2 - 1) * 38
-        base[i * 3 + 1] = (Math.random() * 2 - 1) * 22
-        base[i * 3 + 2] = Math.random() * 42
-        seed[i] = Math.random()
+      // grid: lines along z (one per x step) and along x (one per CELL step), each cut into short segments
+      const stepX = coarse ? 3.2 : 1.6
+      const segs = coarse ? 60 : 110
+      const nx = Math.floor(150 / stepX)
+      const nz = Math.ceil(126 / CELL) + 1
+      const verts: number[] = []
+      const push = (x: number, z: number) => verts.push(x, z)
+      for (let i = 0; i <= nx; i++) {
+        const x = -75 + i * stepX
+        const zs = 126 / segs
+        for (let s = 0; s < segs; s++) {
+          push(x, -102 + s * zs)
+          push(x, -102 + (s + 1) * zs)
+        }
       }
-      geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 3), 3)) // required by three, unused
-      geo.setAttribute("aBase", new THREE.BufferAttribute(base, 3))
-      geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1))
+      for (let j = 0; j <= nz; j++) {
+        const z = -102 + j * CELL
+        const xs = 150 / segs
+        for (let s = 0; s < segs; s++) {
+          push(-75 + s * xs, z)
+          push(-75 + (s + 1) * xs, z)
+        }
+      }
+      const geo = new THREE.BufferGeometry()
+      geo.setAttribute("aPos", new THREE.BufferAttribute(new Float32Array(verts), 2))
+      geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array((verts.length / 2) * 3), 3)) // required by three, unused
 
       const uniforms = {
         uTime: { value: 0 },
         uScroll: { value: 0 },
-        uPx: { value: px },
-        uAspect: { value: 1 },
-        uTan: { value: Math.tan((FOV * Math.PI) / 360) },
-        uCamZ: { value: camera.position.z },
-        uMouse: { value: new THREE.Vector2(0.35, 0.1) },
+        uAmp: { value: 1 },
+        uMouse: { value: new THREE.Vector2(0, -8) },
         uPulseXY: { value: new THREE.Vector2() },
         uPulseAge: { value: 99 },
-        uBase: { value: 1 },
-        uColor: { value: new THREE.Color("#9fb4d6") },
+        uColor: { value: new THREE.Color("#7f93b8") },
         uAccent: { value: new THREE.Color("#A5D8FF") },
-        uDay: { value: 0 },
+        uGain: { value: 1 },
       }
       const mat = new THREE.ShaderMaterial({
         uniforms,
@@ -155,11 +146,10 @@ export function SiteScene() {
         depthTest: false,
         blending: THREE.AdditiveBlending,
       })
-      const pts = new THREE.Points(geo, mat)
-      pts.frustumCulled = false
-      scene.add(pts)
+      const lines = new THREE.LineSegments(geo, mat)
+      lines.frustumCulled = false
+      scene.add(lines)
 
-      // theme: accent colour + day/night
       const theme = () => {
         const root = document.documentElement
         const day = root.getAttribute("data-mood") === "day"
@@ -167,11 +157,10 @@ export function SiteScene() {
         try {
           if (acc) uniforms.uAccent.value.set(acc)
         } catch {}
-        uniforms.uDay.value = day ? 1 : 0
-        uniforms.uColor.value.set(day ? "#2a3a5c" : "#9fb4d6")
+        uniforms.uColor.value.set(day ? "#27406b" : "#7f93b8")
+        uniforms.uGain.value = day ? 0.9 : 1
         mat.blending = day ? THREE.NormalBlending : THREE.AdditiveBlending
         mat.needsUpdate = true
-        el.dataset.day = day ? "1" : "0"
       }
       theme()
       const onTheme = () => requestAnimationFrame(theme)
@@ -185,22 +174,26 @@ export function SiteScene() {
         renderer.domElement.style.width = "100%"
         renderer.domElement.style.height = "100%"
         camera.aspect = w / h
+        camera.fov = w / h < 0.8 ? 72 : 58
         camera.updateProjectionMatrix()
-        uniforms.uAspect.value = w / h
       }
       resize()
       window.addEventListener("resize", resize)
 
-      // pointer: smoothed toward the real position; idle phones/tablets get a slow wandering "cursor"
-      const target = new THREE.Vector2(0.35, 0.1)
+      // pointer → point on the grid plane (y = 0) via a ray; idle (or touch-less) → a slow wandering point
+      const ndc = new THREE.Vector2(0.3, -0.3)
+      const ray = new THREE.Raycaster()
+      const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
+      const hit = new THREE.Vector3()
+      const goal = new THREE.Vector2(0, -8)
       let lastMove = -1e9
       const onMove = (e: PointerEvent) => {
-        target.set((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1))
+        ndc.set((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1))
         lastMove = performance.now()
       }
       const onDown = (e: PointerEvent) => {
         onMove(e)
-        uniforms.uPulseXY.value.copy(target)
+        uniforms.uPulseXY.value.copy(goal)
         uniforms.uPulseAge.value = 0
       }
       window.addEventListener("pointermove", onMove, { passive: true })
@@ -210,24 +203,41 @@ export function SiteScene() {
       let raf = 0
       let last = performance.now()
       let t = 0
+      const proj = new THREE.Vector3()
       const frame = (now: number) => {
         raf = requestAnimationFrame(frame)
         const dt = Math.min(0.05, (now - last) / 1000)
         last = now
         t += dt
-        if (now - lastMove > 2500) {
-          // idle: drift on a slow figure-eight so the field is never static
-          target.set(Math.sin(t * 0.37) * 0.55, Math.sin(t * 0.53 + 1) * 0.35)
+        const idle = now - lastMove > 2500
+        if (idle) {
+          goal.set(Math.sin(t * 0.33) * 24, -14 + Math.sin(t * 0.47 + 1) * 16)
+        } else {
+          ray.setFromCamera(ndc, camera)
+          if (ray.ray.intersectPlane(plane, hit)) goal.set(THREE.MathUtils.clamp(hit.x, -60, 60), THREE.MathUtils.clamp(hit.z, -80, 20))
+          else goal.set(ndc.x * 40, -70) // pointing above the horizon: park the swell far away
         }
-        uniforms.uMouse.value.lerp(target, 1 - Math.exp(-dt * 7))
-        scroll += (window.scrollY * 0.0042 - scroll) * (1 - Math.exp(-dt * 4))
+        uniforms.uMouse.value.lerp(goal, 1 - Math.exp(-dt * 7))
+        scroll += (window.scrollY * 0.012 - scroll) * (1 - Math.exp(-dt * 4))
         uniforms.uTime.value = t
         uniforms.uScroll.value = scroll
         if (uniforms.uPulseAge.value < 99) uniforms.uPulseAge.value += dt
+        // gentle camera drift with the pointer
+        camera.position.x += (ndc.x * 3 - camera.position.x) * (1 - Math.exp(-dt * 2))
+        camera.position.y += (camBase.y + ndc.y * 1.2 - camera.position.y) * (1 - Math.exp(-dt * 2))
+        camera.lookAt(look)
         renderer.render(scene, camera)
         if (glow.current) {
-          const m = uniforms.uMouse.value
-          glow.current.style.transform = `translate3d(${(((m.x + 1) / 2) * window.innerWidth - 300).toFixed(1)}px,${(((1 - m.y) / 2) * window.innerHeight - 300).toFixed(1)}px,0)`
+          let sx: number, sy: number
+          if (idle) {
+            proj.set(uniforms.uMouse.value.x, 0, uniforms.uMouse.value.y).project(camera)
+            sx = ((proj.x + 1) / 2) * window.innerWidth
+            sy = ((1 - proj.y) / 2) * window.innerHeight
+          } else {
+            sx = ((ndc.x + 1) / 2) * window.innerWidth
+            sy = ((1 - ndc.y) / 2) * window.innerHeight
+          }
+          glow.current.style.transform = `translate3d(${(sx - 300).toFixed(1)}px,${(sy - 300).toFixed(1)}px,0)`
         }
       }
       const start = () => {
@@ -244,7 +254,7 @@ export function SiteScene() {
       document.addEventListener("visibilitychange", onVis)
 
       if (reduce) {
-        t = 6
+        t = 4
         uniforms.uTime.value = t
         renderer.render(scene, camera)
       } else start()
