@@ -52,12 +52,12 @@ const CSS = `
 @media (max-width:760px){.ls-card{width:82vw}.ls-showcase-head{left:24px}.ls-track{padding:0 24px}}
 
 /* ---- 3. giant scaling text ---- */
-.ls-giant{position:relative;will-change:transform,opacity;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
-.ls-giant span{display:block;line-height:.95;font-size:clamp(90px,24vw,420px);color:color-mix(in srgb,var(--foreground) 42%,transparent);will-change:transform,opacity;white-space:nowrap}
+.ls-giant{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
+.ls-giant span{display:block;line-height:.95;font-size:clamp(90px,24vw,420px);color:color-mix(in srgb,var(--foreground) 42%,transparent);white-space:nowrap}
 
 /* ---- 4. expanding light panel ---- */
 .ls-panel-stick{background:transparent}
-.ls-panel{position:absolute;inset:0;background:#ececec;color:#0b0b0b;will-change:clip-path;clip-path:inset(0 40% 0 40%)}
+.ls-panel{position:absolute;inset:0;background:#ececec;color:#0b0b0b}
 .ls-panel-inner{position:absolute;inset:0;padding:0 6vw}
 .ls-panel h2{position:absolute;right:6vw;top:15vh;text-align:right;font-size:clamp(30px,5.2vw,86px);color:#0b0b0b;margin:0;will-change:transform,opacity}
 .ls-panel h2 span{display:block;color:#8a8a8a}
@@ -249,31 +249,41 @@ export function EnterSection() {
   const a = useRef<HTMLSpanElement>(null)
   const b = useRef<HTMLSpanElement>(null)
   const t = useRef<HTMLElement>(null)
-  const ZOOM = 11 // final magnification of the last "T"
+  const zoom = useRef(36) // final magnification: the stem of the "T" ends up bigger than the screen
+  const lp = useRef(false)
 
   useScrub(
     wrap,
     (p) => {
-      // phase 1 (0 → .45): the two words slide in and meet.  phase 2 (.45 → 1): the camera dives into the "T".
-      const e = ease(p / 0.45)
-      const z = clamp01((p - 0.45) / 0.55)
-      const zi = z * z * (0.35 + 0.65 * z) // ease-in: slow start, then rushing in
-      const fade = clamp01((z - 0.72) / 0.28)
+      // phase 1 (0 → .4): the two words slide in and meet.
+      // phase 2 (.4 → 1): the camera dives INTO the "T". The T turns light as it grows, until its stem fills the whole
+      // screen — and that light fill IS the next section's panel (no separate panel appears).
+      const e = ease(p / 0.4)
+      const z = clamp01((p - 0.4) / 0.6)
+      const zi = z * z * (0.3 + 0.7 * z) // ease-in: slow start, then rushing in
       if (a.current) a.current.style.transform = `translate3d(${(1 - e) * -38}vw,0,0) scale(${0.7 + e * 0.3})`
       if (b.current) b.current.style.transform = `translate3d(${(1 - e) * 38}vw,0,0) scale(${0.7 + e * 0.3})`
-      if (g.current) {
-        g.current.style.transform = `scale(${Math.exp(Math.log(ZOOM) * zi).toFixed(3)})`
-        g.current.style.opacity = String(1 - fade)
+      if (g.current) g.current.style.transform = `scale(${Math.exp(Math.log(zoom.current) * zi).toFixed(3)})`
+      if (t.current) {
+        const k = ease((z - 0.15) / 0.6)
+        t.current.style.color = `rgba(236,236,236,${(0.42 + 0.58 * k).toFixed(3)})`
+      }
+      const on = z > 0.62 // once the T has gone light, the navbar / music pill switch to their dark-on-light style
+      if (on !== lp.current) {
+        lp.current = on
+        document.documentElement.toggleAttribute("data-lp", on)
       }
     },
     {
-      // origin of the dive = centre of the "T" (measured once; offsets ignore transforms)
+      // origin of the dive = inside the T's stem (measured once; offsets ignore transforms)
       measure: () => {
         const gg = g.current, bb = b.current, tt = t.current
         if (!gg || !bb || !tt) return
         const ox = bb.offsetLeft + tt.offsetLeft + tt.offsetWidth / 2
-        const oy = bb.offsetTop + tt.offsetTop + tt.offsetHeight * 0.52
+        const oy = bb.offsetTop + tt.offsetTop + tt.offsetHeight * 0.6
         gg.style.transformOrigin = `${ox}px ${oy}px`
+        // conservative stem width ≈ 26% of the letter's width → scale until that covers the viewport, plus margin
+        zoom.current = Math.max(12, (window.innerWidth * 1.7) / Math.max(8, tt.offsetWidth * 0.26))
       },
     },
   )
@@ -301,24 +311,21 @@ const CARDS = [
 
 export function LightPanelSection() {
   const wrap = useRef<HTMLDivElement>(null)
-  const panel = useRef<HTMLDivElement>(null)
   const head = useRef<HTMLHeadingElement>(null)
   const cards = useRef<(HTMLDivElement | null)[]>([])
 
   useScrub(wrap, (p) => {
     // while the light panel fills the screen, tell the navbar / music pill to switch to a dark-on-light style
-    document.documentElement.toggleAttribute("data-lp", p > 0.12 && p < 0.985)
-    const e = ease(p / 0.3)
-    const side = (1 - e) * 40
-    if (panel.current) panel.current.style.clipPath = `inset(0 ${side}% 0 ${side}%)`
+    // (the panel is already full-screen when this section starts — the T of ENTER SUBIT filled it)
+    if (p > 0) document.documentElement.toggleAttribute("data-lp", p < 0.985)
     if (head.current) {
-      const h = ease((p - 0.25) / 0.2)
+      const h = ease((p - 0.05) / 0.2)
       head.current.style.opacity = String(h)
       head.current.style.transform = `translate3d(0,${(1 - h) * 40}px,0)`
     }
     cards.current.forEach((c, i) => {
       if (!c) return
-      const s = 0.4 + i * 0.17
+      const s = 0.22 + i * 0.2
       const k = ease((p - s) / 0.2)
       c.style.opacity = String(k)
       c.style.transform = `translate3d(${i * 4.5}vw,${(1 - k) * 90 + i * 2.5}vh,0)`
@@ -326,9 +333,9 @@ export function LightPanelSection() {
   })
 
   return (
-    <section ref={wrap} className="ls-wrap" style={{ height: "420vh" }} aria-label="Why work with me">
+    <section ref={wrap} className="ls-wrap" style={{ height: "380vh" }} aria-label="Why work with me">
       <div className="ls-stick ls-panel-stick">
-        <div ref={panel} className="ls-panel">
+        <div className="ls-panel">
           <div className="ls-panel-inner">
             <span className="ls-big ls-display" aria-hidden="true">Subit</span>
             <h2 ref={head} className="ls-display" style={{ opacity: 0 }}>
