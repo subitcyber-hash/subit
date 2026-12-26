@@ -522,3 +522,14 @@ html[data-lp] .mp-pill { background: rgba(10, 10, 10, 0.92) !important; }
 .site-clouds { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .site-clouds-dim { background: rgba(0, 0, 0, 0.46); }
 html[data-mood='day'] .site-clouds-dim { background: rgba(255, 255, 255, 0.3); }
+
+/* Section rail (right edge). mix-blend-mode keeps it visible on both the dark clouds and the light panel. */
+.scroll-rail { position: fixed; right: 20px; top: 50%; transform: translateY(-50%); z-index: 45; display: none; flex-direction: column; gap: 6px; mix-blend-mode: difference; opacity: 0; transition: opacity .8s ease; }
+.scroll-rail[data-shown='1'] { opacity: 1; }
+@media (min-width: 1024px) { .scroll-rail { display: flex; } }
+.scroll-rail-dot { position: relative; width: 22px; height: 22px; display: grid; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
+.scroll-rail-dot::before { content: ""; width: 7px; height: 7px; border-radius: 99px; background: #fff; opacity: .45; transition: height .35s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+.scroll-rail-dot[data-active='1']::before { height: 22px; opacity: 1; }
+.scroll-rail-dot:hover::before { opacity: 1; }
+.scroll-rail-label { position: absolute; right: 30px; top: 50%; transform: translate(6px, -50%); white-space: nowrap; font: 600 11px/1 var(--font-sans, system-ui); letter-spacing: .14em; text-transform: uppercase; color: #fff; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+.scroll-rail-dot:hover .scroll-rail-label, .scroll-rail-dot:focus-visible .scroll-rail-label { opacity: 1; transform: translate(0, -50%); }
