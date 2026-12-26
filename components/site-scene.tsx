@@ -158,7 +158,6 @@ export function SiteScene() {
           if (acc) uniforms.uAccent.value.set(acc)
         } catch {}
         uniforms.uColor.value.set(day ? "#27406b" : "#7f93b8")
-        uniforms.uGain.value = day ? 0.9 : 1
         mat.blending = day ? THREE.NormalBlending : THREE.AdditiveBlending
         mat.needsUpdate = true
       }
@@ -202,6 +201,16 @@ export function SiteScene() {
       let scroll = 0
       let raf = 0
       let last = performance.now()
+      // Calm the terrain behind text-heavy sections so crests never cut through type.
+      let calm = 0.8 // 0.8 on the hero, ~0.3 over What / About, 1 elsewhere
+      let gainNow = 1
+      const calmEls = ["what", "about"].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[]
+      const calmOn = new Set<Element>()
+      const io = new IntersectionObserver(
+        (es) => es.forEach((e) => (e.isIntersecting ? calmOn.add(e.target) : calmOn.delete(e.target))),
+        { rootMargin: "-30% 0px -30% 0px" }
+      )
+      calmEls.forEach((e) => io.observe(e))
       let t = 0
       const proj = new THREE.Vector3()
       const frame = (now: number) => {
@@ -220,6 +229,10 @@ export function SiteScene() {
         uniforms.uMouse.value.lerp(goal, 1 - Math.exp(-dt * 7))
         scroll += (window.scrollY * 0.012 - scroll) * (1 - Math.exp(-dt * 4))
         uniforms.uTime.value = t
+        const gainTarget = (calmOn.size ? 0.3 : window.scrollY < window.innerHeight * 0.6 ? 0.8 : 1) * (document.documentElement.getAttribute("data-mood") === "day" ? 0.9 : 1)
+        calm = gainTarget
+        gainNow += (calm - gainNow) * (1 - Math.exp(-dt * 3))
+        uniforms.uGain.value = gainNow
         uniforms.uScroll.value = scroll
         if (uniforms.uPulseAge.value < 99) uniforms.uPulseAge.value += dt
         // gentle camera drift with the pointer
@@ -262,6 +275,7 @@ export function SiteScene() {
 
       cleanup = () => {
         stop()
+        io.disconnect()
         window.removeEventListener("resize", resize)
         window.removeEventListener("pointermove", onMove)
         window.removeEventListener("pointerdown", onDown)

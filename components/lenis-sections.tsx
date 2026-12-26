@@ -32,7 +32,7 @@ const CSS = `
 .ls-count{position:absolute;left:6vw;bottom:7vh;display:flex;align-items:center;gap:14px;font-family:var(--font-mono),monospace;font-size:13px;color:var(--muted-foreground)}
 .ls-count i{display:block;width:120px;height:2px;background:color-mix(in srgb,var(--foreground) 15%,transparent);position:relative;overflow:hidden}
 .ls-count i b{position:absolute;inset:0;background:var(--site-accent);transform-origin:left;transform:scaleX(0)}
-@media (max-width:760px){.ls-what{grid-template-columns:1fr;align-content:center;gap:20px;padding:0 24px}.ls-what-title{font-size:20vw}.ls-drum-wrap{height:230px}.ls-drum-item h3{font-size:34px}.ls-info-wrap{padding-left:0}.ls-info{left:0}.ls-count{left:24px}}
+@media (max-width:760px){.ls-what{grid-template-columns:1fr;align-content:center;gap:20px;padding:0 24px}.ls-what-title{font-size:17vw}.ls-drum-wrap{height:210px;clip-path:inset(0)}.ls-drum-item h3{font-size:34px}.ls-info-wrap{padding-left:0}.ls-info{left:0}.ls-count{left:24px}}
 
 /* ---- 2. horizontal showcase ---- */
 .ls-showcase-head{position:absolute;left:6vw;top:calc(50% - 38vh - 8px);z-index:2}
@@ -66,7 +66,7 @@ const CSS = `
 .ls-num{position:absolute;left:6vw;top:calc(50% - 26vh);width:min(34vw,420px);height:min(52vh,440px);border:1px solid #0b0b0b;background:#ececec;padding:22px;display:flex;flex-direction:column;justify-content:space-between;will-change:transform,opacity}
 .ls-num strong{font-family:var(--font-anton),Impact,sans-serif;font-weight:400;font-size:clamp(54px,7vw,110px);line-height:.9;color:color-mix(in srgb,var(--site-accent) 55%,#0b0b0b)}
 .ls-num p{margin:0;font-size:clamp(15px,1.5vw,22px);font-weight:800;text-transform:uppercase;line-height:1.15;color:#0b0b0b}
-@media (max-width:760px){.ls-num{left:24px;width:76vw;height:36vh;top:calc(50% - 4vh)}.ls-panel-note{display:none}.ls-panel h2{right:24px;top:12vh}}
+@media (max-width:760px){.ls-num{left:24px;width:76vw;height:30vh;top:calc(50% - 8vh);padding:16px}.ls-panel-note{display:none}.ls-panel h2{right:24px;top:12vh}}
 
 @media (prefers-reduced-motion:reduce){
   .ls-wrap{height:auto!important}
@@ -324,8 +324,9 @@ export function LightPanelSection() {
       if (!c) return
       const s = 0.22 + i * 0.2
       const k = ease((p - s) / 0.2)
-      c.style.opacity = String(k)
-      c.style.transform = `translate3d(${i * 4.5}vw,${(1 - k) * 90 + i * 2.5}vh,0)`
+      c.style.opacity = String(Math.min(1, k * 4)) // fully opaque almost at once, so stacked cards never show through each other
+      const narrow = window.innerWidth <= 760
+      c.style.transform = `translate3d(${i * (narrow ? 3 : 4.5)}vw,${(1 - k) * 90 + i * (narrow ? 8 : 2.5)}vh,0)`
     })
   })
 

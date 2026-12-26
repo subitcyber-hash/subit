@@ -32,15 +32,22 @@ export function Navbar() {
       setScrolled(window.scrollY > 50)
       const sections = navItems.map((item) => item.href.slice(1))
       const scrollPosition = window.scrollY + 100
+      let matched = false
       for (const section of sections) {
         const element = document.getElementById(section)
         if (element) {
           const { offsetTop, offsetHeight } = element
           if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
             setActiveSection(section)
+            matched = true
             break
           }
         }
+      }
+      // between the showcase and the Socials block sit the ENTER zoom and the light panel: don't leave "Projects" lit there
+      if (!matched) {
+        const proj = document.getElementById("projects")
+        if (proj && scrollPosition >= proj.offsetTop + proj.offsetHeight) setActiveSection("socials")
       }
     }
     window.addEventListener("scroll", handleScroll, { passive: true })

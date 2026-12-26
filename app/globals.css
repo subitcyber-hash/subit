@@ -537,7 +537,7 @@ html[data-mood='day'] .site-glow { display: none; }
 .scroll-rail-dot::before { content: ""; width: 7px; height: 7px; border-radius: 99px; background: #fff; opacity: .45; transition: height .35s cubic-bezier(.2,.8,.2,1), opacity .3s; }
 .scroll-rail-dot[data-active='1']::before { height: 22px; opacity: 1; }
 .scroll-rail-dot:hover::before { opacity: 1; }
-.scroll-rail-label { position: absolute; right: 30px; top: 50%; transform: translate(6px, -50%); white-space: nowrap; font: 600 11px/1 var(--font-sans, system-ui); letter-spacing: .14em; text-transform: uppercase; color: #fff; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+.scroll-rail-label { position: absolute; right: 30px; top: 50%; transform: translate(6px, -50%); white-space: nowrap; font: 600 11px/1 var(--font-sans, system-ui); letter-spacing: .14em; text-transform: uppercase; color: #fff; background: rgba(10,10,10,.82); padding: 7px 10px; border-radius: 99px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
 .scroll-rail-dot:hover .scroll-rail-label, .scroll-rail-dot:focus-visible .scroll-rail-label { opacity: 1; transform: translate(0, -50%); }
 
 /* ───────── Light zone: Socials / Terminal / Contact / Footer in the look of the "Let's build something loud" panel ───────── */
