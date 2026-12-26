@@ -79,11 +79,11 @@ export function Navbar() {
           <motion.a
             href="#home"
             onClick={closeMenu}
-            className="text-lg font-bold tracking-wider text-foreground shrink-0"
+            className="font-wordmark text-[1.75rem] leading-none text-foreground shrink-0"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
-            ѕυвιт
+            SUBIT
           </motion.a>
 
           {/* Center — Desktop nav */}

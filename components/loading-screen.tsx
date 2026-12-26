@@ -237,7 +237,7 @@ export function LoadingScreen() {
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ duration: 0.8, delay: 0.25, ease: EASE }}
                     >
-                      𝔖𝔘𝔅ℑ𝔗
+                      <span className="font-wordmark">SUBIT</span>
                     </motion.span>
                     <motion.span
                       className="mt-4 text-[10px] uppercase tracking-[0.5em] text-white/50"

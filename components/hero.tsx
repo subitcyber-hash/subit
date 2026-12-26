@@ -88,10 +88,10 @@ export function Hero() {
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-10 text-7xl font-bold tracking-tighter text-foreground sm:text-8xl md:text-9xl"
+          className="font-wordmark mb-10 text-8xl leading-[0.95] text-foreground sm:text-9xl md:text-[11rem]"
           style={{ textShadow: "0 0 60px rgba(255,255,255,0.25)" }}
         >
-          <span className="ink"><span className="ink-t">𝔖𝔘𝔅ℑ𝔗</span></span>
+          <span className="ink"><span className="ink-t">SUBIT</span></span>
         </motion.h1>
 
 

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono, Anton } from 'next/font/google'
+import { Geist, Geist_Mono, Anton, UnifrakturCook } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import { ageYears, ageArticle } from '@/lib/age'
@@ -21,6 +21,10 @@ const geist = Geist({
 });
 
 const anton = Anton({ subsets: ["latin"], weight: "400", variable: "--font-anton", display: "swap" })
+
+// Brand wordmark: a real blackletter webfont (replaces the old look made from Unicode "fraktur" characters, which every device
+// drew with a different fallback font).
+const blackletter = UnifrakturCook({ subsets: ["latin"], weight: "700", variable: "--font-black", display: "swap" })
 
 const geistMono = Geist_Mono({ 
   subsets: ["latin"],
@@ -120,7 +124,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${anton.variable} bg-background`} suppressHydrationWarning>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${anton.variable} ${blackletter.variable} bg-background`} suppressHydrationWarning>
       <head>
         <link rel="preload" as="image" href="/profile.jpg" fetchPriority="high" />
         <script dangerouslySetInnerHTML={{ __html: ACCENT_INIT_SCRIPT + MOOD_INIT_SCRIPT }} />

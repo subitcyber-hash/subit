@@ -612,10 +612,22 @@ html .lp-zone .send-btn { border-radius: 0 !important; }
 /* footer */
 html .lp-zone footer { border-top: 1px solid #0b0b0b; }
 html .lp-zone footer .border-t { border-color: #0b0b0b; }
-html .lp-zone .lp-logo { font-family: var(--font-anton), Impact, sans-serif; font-size: clamp(44px, 6vw, 88px); line-height: 0.9; text-transform: uppercase; letter-spacing: 0.01em; }
+html .lp-zone .lp-logo { font-family: var(--font-black), "UnifrakturCook", serif; font-weight: 700; font-size: clamp(52px, 7vw, 104px); line-height: 0.9; letter-spacing: 0.01em; }
 html .lp-zone footer h3 { font-family: var(--font-anton), Impact, sans-serif; font-weight: 400; font-size: 18px; letter-spacing: 0.08em; }
 html .lp-zone footer a[aria-label] { background: transparent !important; }
 html .lp-zone .mood-shadow, html .lp-zone [class*='shadow-'] { box-shadow: none; }
 html .lp-zone .text-site-accent, html .lp-zone [class*='text-site-accent'] { color: color-mix(in srgb, var(--site-accent) 50%, #0b0b0b) !important; }
 html .lp-zone .tm .text-site-accent, html .lp-zone .tm [class*='text-site-accent'] { color: var(--site-accent) !important; }
 html .lp-zone footer button { color: #0b0b0b; border-color: #0b0b0b; }
+
+/* ───────── Type system ─────────
+   wordmark  = blackletter (UnifrakturCook): SUBIT logo / hero title only
+   display   = Anton, uppercase: big headings
+   body      = Geist, mono = Geist Mono (labels, numbers, terminal) */
+.font-wordmark { font-family: var(--font-black), "UnifrakturCook", "Old English Text MT", serif !important; font-weight: 700 !important; letter-spacing: 0.01em; text-transform: none; }
+.font-display { font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.005em; line-height: 0.98; }
+html { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; font-optical-sizing: auto; }
+body { font-feature-settings: "calt", "kern", "liga"; line-height: 1.6; }
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+.font-mono, code, kbd, pre { font-variant-numeric: tabular-nums; }

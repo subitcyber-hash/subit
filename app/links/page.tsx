@@ -53,7 +53,7 @@ export default function LinksPage() {
           <div className="mx-auto mb-5 h-28 w-28 overflow-hidden rounded-full border-2 border-site-accent/70 shadow-[0_0_0_8px_rgba(255,255,255,0.05),0_20px_60px_-10px_rgba(0,0,0,0.8)]">
             <Image src="/profile.jpg" alt="SUBIT" width={224} height={224} priority className="h-full w-full object-cover" />
           </div>
-          <h1 className="text-4xl font-bold tracking-tight text-foreground">SUBIT</h1>
+          <h1 className="font-wordmark text-6xl leading-none text-foreground">SUBIT</h1>
           <p className="mt-2 text-xs uppercase tracking-[0.22em] text-white/55">Coding · Web Design · Video Editing · Graphic Design</p>
           <p className="mt-3 text-sm text-white/60">Coding, web design, video editing &amp; graphic design.</p>
         </header>

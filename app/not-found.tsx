@@ -187,7 +187,7 @@ export default function NotFound() {
           animate={{ opacity: 1 }}
           transition={{ delay: 1.4, duration: 0.8 }}
         >
-          𝔖𝔘𝔅ℑ𝔗 · been on that peaceful shi
+          <span className="font-wordmark text-lg">SUBIT</span> · been on that peaceful shi
         </motion.p>
       </div>
     </div>

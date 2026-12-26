@@ -88,7 +88,7 @@ export default function PortfolioPage() {
 
         <header className="pf-in mb-12" style={{ animationDelay: ".05s" }}>
           <span className="mb-3 block text-sm font-medium uppercase tracking-widest text-muted-foreground">Selected work</span>
-          <h1 className="mb-4 text-4xl font-bold tracking-tight text-foreground sm:text-6xl">Portfolio</h1>
+          <h1 className="font-display mb-4 text-5xl text-foreground sm:text-7xl">Portfolio</h1>
           <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             Websites I designed and built, from gaming news to restaurants. Click a project to open it live.
           </p>
@@ -111,7 +111,7 @@ export default function PortfolioPage() {
                 <div className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em]" style={{ color: w.tint }}>
                   <Icon size={16} /> {w.kind}
                 </div>
-                <h2 className="mb-2 text-3xl font-black tracking-wide sm:text-4xl">{w.title}</h2>
+                <h2 className="font-display mb-2 text-3xl sm:text-5xl">{w.title}</h2>
                 <p className="mb-4 max-w-lg text-sm leading-relaxed text-white/75 sm:text-base">{w.description}</p>
                 <div className="flex flex-wrap items-center gap-2">
                   {w.tags.map((t) => (
