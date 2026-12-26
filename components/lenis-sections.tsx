@@ -15,24 +15,24 @@ const CSS = `
 /* ---- 1. pinned "what I make" ---- */
 .ls-what{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:32px;height:100%;padding:0 6vw}
 .ls-what-title{font-size:clamp(64px,11vw,190px);color:var(--foreground)}
-.ls-what-list{display:flex;flex-direction:column;border-top:1px solid color-mix(in srgb,var(--foreground) 18%,transparent)}
-.ls-what-item{border-bottom:1px solid color-mix(in srgb,var(--foreground) 18%,transparent);padding:clamp(14px,2.2vh,22px) 0;opacity:.4;transition:opacity .5s ease}
-.ls-what-item[data-on="1"]{opacity:1}
-.ls-what-head{display:flex;align-items:baseline;gap:clamp(14px,1.6vw,26px)}
-.ls-what-num{font-family:var(--font-mono),monospace;font-size:13px;letter-spacing:.12em;color:var(--muted-foreground);transition:color .4s}
-.ls-what-item[data-on="1"] .ls-what-num{color:var(--site-accent)}
-.ls-what-item h3{font-size:clamp(28px,3.9vw,64px);color:var(--foreground);margin:0;line-height:1;transition:color .4s,transform .5s cubic-bezier(.2,.8,.2,1);transform-origin:left center}
-.ls-what-item[data-on="1"] h3{color:var(--site-accent);transform:translateX(6px)}
-.ls-what-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s cubic-bezier(.2,.8,.2,1)}
-.ls-what-item[data-on="1"] .ls-what-body{grid-template-rows:1fr}
-.ls-what-body>div{overflow:hidden;min-height:0}
-.ls-what-item p{font-size:clamp(15px,1.3vw,20px);line-height:1.6;color:color-mix(in srgb,var(--foreground) 82%,transparent);max-width:520px;margin:16px 0 16px calc(13px * 2.4 + clamp(14px,1.6vw,26px))}
-.ls-tags{display:flex;flex-wrap:wrap;gap:8px;margin-left:calc(13px * 2.4 + clamp(14px,1.6vw,26px));padding-bottom:4px}
+.ls-what-right{display:flex;flex-direction:column;gap:clamp(8px,2vh,22px)}
+.ls-drum-wrap{position:relative;height:clamp(250px,40vh,390px);perspective:900px}
+.ls-drum{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.ls-drum-item{position:absolute;left:0;right:0;top:50%;height:clamp(54px,8vh,88px);margin-top:calc(clamp(54px,8vh,88px) / -2);display:flex;align-items:center;gap:clamp(14px,1.6vw,26px);backface-visibility:hidden;will-change:transform,opacity;white-space:nowrap}
+.ls-drum-num{font-family:var(--font-mono),monospace;font-size:13px;letter-spacing:.12em;color:var(--muted-foreground);width:2.4em}
+.ls-drum-item h3{font-size:clamp(34px,5vw,84px);margin:0;line-height:1;color:var(--foreground)}
+.ls-drum-item[data-on="1"] h3{color:var(--site-accent)}
+.ls-drum-item[data-on="1"] .ls-drum-num{color:var(--site-accent)}
+.ls-info-wrap{position:relative;margin-top:clamp(16px,6vh,60px);min-height:clamp(130px,19vh,190px);padding-left:calc(2.4em * 13px / 13 + clamp(14px,1.6vw,26px) + 14px)}
+.ls-info{position:absolute;left:calc(13px * 2.4 + clamp(14px,1.6vw,26px));right:0;top:0;opacity:0;transform:translateY(12px);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.ls-info[data-on="1"]{opacity:1;transform:none;pointer-events:auto}
+.ls-info p{font-size:clamp(15px,1.3vw,20px);line-height:1.6;color:color-mix(in srgb,var(--foreground) 82%,transparent);max-width:520px;margin:0 0 16px}
+.ls-tags{display:flex;flex-wrap:wrap;gap:8px}
 .ls-tag{border:1px solid color-mix(in srgb,var(--foreground) 30%,transparent);border-radius:99px;padding:6px 14px;font-size:12px;color:var(--foreground);background:color-mix(in srgb,var(--foreground) 6%,transparent)}
 .ls-count{position:absolute;left:6vw;bottom:7vh;display:flex;align-items:center;gap:14px;font-family:var(--font-mono),monospace;font-size:13px;color:var(--muted-foreground)}
 .ls-count i{display:block;width:120px;height:2px;background:color-mix(in srgb,var(--foreground) 15%,transparent);position:relative;overflow:hidden}
 .ls-count i b{position:absolute;inset:0;background:var(--site-accent);transform-origin:left;transform:scaleX(0)}
-@media (max-width:760px){.ls-what{grid-template-columns:1fr;align-content:center;gap:20px;padding:0 24px}.ls-what-title{font-size:20vw}.ls-what-item h3{font-size:26px}.ls-what-item p,.ls-tags{margin-left:0}.ls-count{left:24px}}
+@media (max-width:760px){.ls-what{grid-template-columns:1fr;align-content:center;gap:20px;padding:0 24px}.ls-what-title{font-size:20vw}.ls-drum-wrap{height:230px}.ls-drum-item h3{font-size:34px}.ls-info-wrap{padding-left:0}.ls-info{left:0}.ls-count{left:24px}}
 
 /* ---- 2. horizontal showcase ---- */
 .ls-showcase-head{position:absolute;left:6vw;top:calc(50% - 38vh - 8px);z-index:2}
@@ -72,8 +72,11 @@ const CSS = `
   .ls-wrap{height:auto!important}
   .ls-stick{position:relative;height:auto;min-height:60vh;overflow:visible;padding:60px 0}
   .ls-what{height:auto}
-  .ls-what-item{opacity:1}
-  .ls-what-body{grid-template-rows:1fr}
+  .ls-drum-wrap{height:auto;perspective:none}
+  .ls-drum{position:static;transform:none!important}
+  .ls-drum-item{position:static;margin:0 0 6px;transform:none!important;opacity:1!important}
+  .ls-info-wrap{min-height:0;padding:0}
+  .ls-info{position:static;opacity:1;transform:none;margin-bottom:22px;left:auto}
   .ls-count{display:none}
   .ls-track{flex-wrap:wrap;width:auto;transform:none!important;padding-top:90px}
   .ls-showcase-head{top:20px}
@@ -92,14 +95,30 @@ const WHAT = [
   { t: "Graphic Design", p: "Anime and aesthetic artwork, posters and graphics designed in Canva.", tags: ["Anime", "Aesthetic", "Canva"] },
 ]
 
+const STEP = 40 // degrees between neighbours on the drum
+const RADIUS = 250 // px
+
 export function WhatSection() {
   const wrap = useRef<HTMLDivElement>(null)
   const bar = useRef<HTMLElement>(null)
+  const drum = useRef<HTMLDivElement>(null)
+  const items = useRef<(HTMLDivElement | null)[]>([])
   const [active, setActive] = useState(0)
   const cur = useRef(0)
 
   useScrub(wrap, (p) => {
-    const i = Math.min(WHAT.length - 1, Math.floor(p * WHAT.length))
+    // The list is a drum that turns one notch per scroll step: it rests on each word for a moment, then rolls to the next.
+    const raw = p * (WHAT.length - 1)
+    const base = Math.min(WHAT.length - 2, Math.floor(raw))
+    const f = raw - base
+    const pos = base + ease((f - 0.22) / 0.56) // plateau at both ends of every step
+    if (drum.current) drum.current.style.transform = `translateZ(-${RADIUS}px) rotateX(${(pos * STEP).toFixed(2)}deg)`
+    items.current.forEach((el, i) => {
+      if (!el) return
+      const d = Math.abs(i - pos)
+      el.style.opacity = String(Math.max(0, 1 - d * 0.72).toFixed(3))
+    })
+    const i = Math.round(pos)
     if (i !== cur.current) {
       cur.current = i
       setActive(i)
@@ -117,25 +136,37 @@ export function WhatSection() {
             <br />I
             <br />make
           </h2>
-          <div className="ls-what-list">
-            {WHAT.map((w, i) => (
-              <div key={w.t} className="ls-what-item" data-on={i === active ? "1" : "0"}>
-                <div className="ls-what-head">
-                  <span className="ls-what-num">0{i + 1}</span>
-                  <h3 className="ls-display">{w.t}</h3>
-                </div>
-                <div className="ls-what-body">
-                  <div>
-                    <p>{w.p}</p>
-                    <div className="ls-tags">
-                      {w.tags.map((t) => (
-                        <span key={t} className="ls-tag">{t}</span>
-                      ))}
-                    </div>
+          <div className="ls-what-right">
+            <div className="ls-drum-wrap" aria-hidden="true">
+              <div ref={drum} className="ls-drum" style={{ transform: `translateZ(-${RADIUS}px) rotateX(0deg)` }}>
+                {WHAT.map((w, i) => (
+                  <div
+                    key={w.t}
+                    ref={(el) => {
+                      items.current[i] = el
+                    }}
+                    className="ls-drum-item"
+                    data-on={i === active ? "1" : "0"}
+                    style={{ transform: `rotateX(${-i * STEP}deg) translateZ(${RADIUS}px)`, opacity: i === 0 ? 1 : Math.max(0, 1 - i * 0.72) }}
+                  >
+                    <span className="ls-drum-num">0{i + 1}</span>
+                    <h3 className="ls-display">{w.t}</h3>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="ls-info-wrap">
+              {WHAT.map((w, i) => (
+                <div key={w.t} className="ls-info" data-on={i === active ? "1" : "0"}>
+                  <p>{w.p}</p>
+                  <div className="ls-tags">
+                    {w.tags.map((t) => (
+                      <span key={t} className="ls-tag">{t}</span>
+                    ))}
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
         <div className="ls-count" aria-hidden="true">
