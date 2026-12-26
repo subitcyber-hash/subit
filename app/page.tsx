@@ -8,6 +8,7 @@ import { Socials } from "@/components/socials"
 import { Terminal } from "@/components/terminal"
 import { Contact } from "@/components/contact"
 import { Footer } from "@/components/footer"
+import { LightZone } from "@/components/light-zone"
 import { ScrollFx } from "@/components/scroll-fx"
 import { SiteScene } from "@/components/site-scene"
 
@@ -24,10 +25,12 @@ export default function Home() {
       <ShowcaseSection />
       <EnterSection />
       <LightPanelSection />
-      <div className="s3d s3d-b"><Socials /></div>
-      <div className="s3d s3d-a"><Terminal /></div>
-      <div className="s3d s3d-c"><Contact /></div>
-      <Footer />
+      <LightZone>
+        <div className="s3d s3d-b"><Socials /></div>
+        <div className="s3d s3d-a"><Terminal /></div>
+        <div className="s3d s3d-c"><Contact /></div>
+        <Footer />
+      </LightZone>
     </main>
     </>
   )

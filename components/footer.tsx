@@ -78,8 +78,8 @@ export function Footer() {
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
           >
-            <a href="#home" className="mb-4 inline-block text-3xl font-bold tracking-wider text-foreground">
-              ѕυвιт
+            <a href="#home" className="lp-logo mb-4 inline-block text-foreground">
+              SUBIT
             </a>
             <p className="mb-6 text-sm text-muted-foreground">
               Creator • Designer • Digital Builder

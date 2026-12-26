@@ -250,7 +250,6 @@ export function EnterSection() {
   const b = useRef<HTMLSpanElement>(null)
   const t = useRef<HTMLElement>(null)
   const zoom = useRef(36) // final magnification: the stem of the "T" ends up bigger than the screen
-  const lp = useRef(false)
 
   useScrub(
     wrap,
@@ -268,11 +267,9 @@ export function EnterSection() {
         const k = ease((z - 0.15) / 0.6)
         t.current.style.color = `rgba(236,236,236,${(0.42 + 0.58 * k).toFixed(3)})`
       }
-      const on = z > 0.62 // once the T has gone light, the navbar / music pill switch to their dark-on-light style
-      if (on !== lp.current) {
-        lp.current = on
-        document.documentElement.toggleAttribute("data-lp", on)
-      }
+      // once the T has gone light, the navbar / music pill switch to their dark-on-light style (written on every step so
+      // it also corrects the state after scrolling back up out of the light zone)
+      document.documentElement.toggleAttribute("data-lp", z > 0.62)
     },
     {
       // origin of the dive = inside the T's stem (measured once; offsets ignore transforms)
@@ -316,8 +313,8 @@ export function LightPanelSection() {
 
   useScrub(wrap, (p) => {
     // while the light panel fills the screen, tell the navbar / music pill to switch to a dark-on-light style
-    // (the panel is already full-screen when this section starts — the T of ENTER SUBIT filled it)
-    if (p > 0) document.documentElement.toggleAttribute("data-lp", p < 0.985)
+    // (the panel is already full-screen when this section starts — the T of ENTER SUBIT filled it; the navbar's dark-on-light
+    //  style stays on through the whole light zone below, see LightZone)
     if (head.current) {
       const h = ease((p - 0.05) / 0.2)
       head.current.style.opacity = String(h)

@@ -539,3 +539,83 @@ html[data-mood='day'] .site-glow { display: none; }
 .scroll-rail-dot:hover::before { opacity: 1; }
 .scroll-rail-label { position: absolute; right: 30px; top: 50%; transform: translate(6px, -50%); white-space: nowrap; font: 600 11px/1 var(--font-sans, system-ui); letter-spacing: .14em; text-transform: uppercase; color: #fff; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
 .scroll-rail-dot:hover .scroll-rail-label, .scroll-rail-dot:focus-visible .scroll-rail-label { opacity: 1; transform: translate(0, -50%); }
+
+/* ───────── Light zone: Socials / Terminal / Contact / Footer in the look of the "Let's build something loud" panel ───────── */
+.lp-zone {
+  position: relative;
+  background: #ececec;
+  color-scheme: light;
+  color: #0b0b0b;
+  --background: #ececec;
+  --foreground: #0b0b0b;
+  --card: #f6f6f6;
+  --card-foreground: #0b0b0b;
+  --muted: #dedede;
+  --muted-foreground: #4a4a4a;
+  --secondary: #e2e2e2;
+  --secondary-foreground: #0b0b0b;
+  --accent: #e2e2e2;
+  --border: #0b0b0b;
+}
+/* the terminal window stays a dark object on the light page */
+.lp-zone .tm, .lp-zone .keep-dark {
+  --background: oklch(0.12 0 0); --foreground: oklch(0.98 0 0); --muted-foreground: oklch(0.72 0 0); --border: oklch(0.3 0 0);
+  color: oklch(0.98 0 0);
+}
+/* display headings, like the panel */
+html .lp-zone h2 {
+  font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif !important;
+  font-weight: 400 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.005em !important;
+  line-height: 0.95 !important;
+  font-size: clamp(40px, 6.2vw, 100px) !important;
+  color: #0b0b0b;
+  text-shadow: none !important;
+}
+html .lp-zone h2 .text-glow { color: #8a8a8a !important; text-shadow: none !important; filter: none !important; animation: none !important; }
+html .lp-zone h2 + p { color: #444; }
+html .lp-zone .uppercase.tracking-widest, html .lp-zone [class*='tracking-widest'] { letter-spacing: 0.22em; color: #4a4a4a; }
+/* square hairline cards with a hard offset on hover (echoes the stacked numbered cards) */
+html .lp-zone .glass,
+html .lp-zone .glass-light,
+html .lp-zone .social-card {
+  background: #ececec !important;
+  border: 1px solid #0b0b0b !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease !important;
+}
+html .lp-zone .social-card:hover, html .lp-zone .glass-light:hover {
+  transform: translate(-4px, -4px);
+  box-shadow: 6px 6px 0 #0b0b0b !important;
+  border-color: #0b0b0b !important;
+}
+html .lp-zone .card-glow::before, html .lp-zone .card-glow::after { display: none !important; }
+html .lp-zone [class*='rounded-2xl'], html .lp-zone [class*='rounded-3xl'], html .lp-zone [class*='rounded-xl'] { border-radius: 0; }
+html .lp-zone .social-card [class*='rounded-full'], html .lp-zone .social-card [class*='rounded-full'] > div { border-radius: 9999px; }
+html .lp-zone .social-card [class*='bg-background'] { background: #ececec; }
+html .lp-zone .bg-foreground\/5 { background: transparent; border: 1px solid #0b0b0b; }
+/* form */
+html .lp-zone input, html .lp-zone textarea {
+  background: #f6f6f6 !important;
+  border: 1px solid #0b0b0b !important;
+  border-radius: 0 !important;
+  color: #0b0b0b !important;
+}
+html .lp-zone input:focus, html .lp-zone textarea:focus { outline: 2px solid color-mix(in srgb, var(--site-accent) 55%, #0b0b0b); outline-offset: 2px; box-shadow: none !important; }
+html .lp-zone input::placeholder, html .lp-zone textarea::placeholder { color: #777 !important; }
+html .lp-zone .send-btn:not(.send-btn-done) { background: #0b0b0b !important; color: #ececec !important; border-radius: 0 !important; }
+html .lp-zone .send-btn { border-radius: 0 !important; }
+/* footer */
+html .lp-zone footer { border-top: 1px solid #0b0b0b; }
+html .lp-zone footer .border-t { border-color: #0b0b0b; }
+html .lp-zone .lp-logo { font-family: var(--font-anton), Impact, sans-serif; font-size: clamp(44px, 6vw, 88px); line-height: 0.9; text-transform: uppercase; letter-spacing: 0.01em; }
+html .lp-zone footer h3 { font-family: var(--font-anton), Impact, sans-serif; font-weight: 400; font-size: 18px; letter-spacing: 0.08em; }
+html .lp-zone footer a[aria-label] { background: transparent !important; }
+html .lp-zone .mood-shadow, html .lp-zone [class*='shadow-'] { box-shadow: none; }
+html .lp-zone .text-site-accent, html .lp-zone [class*='text-site-accent'] { color: color-mix(in srgb, var(--site-accent) 50%, #0b0b0b) !important; }
+html .lp-zone .tm .text-site-accent, html .lp-zone .tm [class*='text-site-accent'] { color: var(--site-accent) !important; }
+html .lp-zone footer button { color: #0b0b0b; border-color: #0b0b0b; }
