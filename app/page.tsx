@@ -10,12 +10,12 @@ import { Contact } from "@/components/contact"
 import { Footer } from "@/components/footer"
 import { LightZone } from "@/components/light-zone"
 import { ScrollFx } from "@/components/scroll-fx"
-import { SiteScene } from "@/components/site-scene"
+import { WorkshopScene } from "@/components/workshop-scene"
 
 export default function Home() {
   return (
     <>
-    <SiteScene />
+    <WorkshopScene />
     <ScrollFx />
     <main className="relative z-[1] min-h-screen overflow-x-clip">
       <Navbar />

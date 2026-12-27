@@ -524,6 +524,8 @@ html[data-lp] .mp-pill { background: rgba(10, 10, 10, 0.92) !important; }
   radial-gradient(900px 600px at 8% 92%, color-mix(in srgb, var(--site-accent) 6%, transparent), transparent 65%); }
 .site-scene[data-ready='1'] { opacity: 1; }
 .site-scene canvas { display: block; }
+.site-workshop::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,.12) 30%, rgba(0,0,0,.6) 100%), linear-gradient(rgba(6,3,1,calc(.34 + var(--ws-scrim, 0))), rgba(6,3,1,calc(.34 + var(--ws-scrim, 0)))); }
+html[data-mood='day'] .site-workshop::after { background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 35%, rgba(0,0,0,.4) 100%), linear-gradient(rgba(6,3,1,calc(.2 + var(--ws-scrim, 0))), rgba(6,3,1,calc(.2 + var(--ws-scrim, 0)))); }
 .site-glow { position: absolute; left: 0; top: 0; width: 600px; height: 600px; border-radius: 50%; will-change: transform;
   background: radial-gradient(circle, color-mix(in srgb, var(--site-accent) 16%, transparent) 0%, transparent 62%); mix-blend-mode: screen; }
 html[data-mood='day'] .site-glow { display: none; }
