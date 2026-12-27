@@ -38,8 +38,31 @@ function rnd(seed: number) {
   return x - Math.floor(x)
 }
 
-export function WorkshopScene() {
+export const FOCUS_LABELS: Record<string, string> = {
+  coding: "Coding bench",
+  webdesign: "Web design desk",
+  video: "Video editing desk",
+  graphic: "Graphic design table",
+  about: "The shelf · About me",
+  work: "Wall of work",
+  socials: "Pinboard · Socials",
+  terminal: "Laptop · Terminal",
+  contact: "Mailbox · Contact",
+}
+const SKILLS = ["coding", "webdesign", "video", "graphic"]
+
+export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: string) => void }) {
   const host = useRef<HTMLDivElement>(null)
+  const focusRef = useRef(focus)
+  const pickRef = useRef(onPick)
+  const kickRef = useRef<() => void>(() => {})
+  useEffect(() => {
+    focusRef.current = focus
+    kickRef.current()
+  }, [focus])
+  useEffect(() => {
+    pickRef.current = onPick
+  }, [onPick])
 
   useEffect(() => {
     const el = host.current
@@ -204,6 +227,7 @@ export function WorkshopScene() {
         g.stroke()
       })
 
+      const extraTex: ReturnType<typeof canvasTex>[] = []
       const palette = ["#ff5d5d", "#ffb35c", "#ffe066", "#6be39a", "#6bc6ff", "#b48cff"]
       const drawCode = (t: number) => {
         const { g, c } = codeS
@@ -427,8 +451,9 @@ export function WorkshopScene() {
       // ---------- frames: wall of work ----------
       const loader = new THREE.TextureLoader()
       const frameTexs: THREE.Texture[] = []
-      const frame = (x: number, y: number, z: number, w: number, h: number, src: string, rotY = 0) => {
+      const frame = (x: number, y: number, z: number, w: number, h: number, src: string, rotY = 0, key = "work") => {
         const g = new THREE.Group()
+        g.userData.focus = key
         g.position.set(x, y, z)
         g.rotation.y = rotY
         room.add(g)
@@ -628,9 +653,11 @@ export function WorkshopScene() {
       }
       STATION_X.forEach((x, i) => hangLamp(x, i))
 
+      STATION_X.forEach((_, i) => (stations[i].userData.focus = SKILLS[i]))
       // ---------- shelf wall (About) ----------
       {
         const g = new THREE.Group()
+        g.userData.focus = "about"
         g.position.set(-15.6, 0, -1)
         room.add(g)
         box(g, 1.3, 2.3, 8, M(0x3a2a1d, 0.6), 0.15, 1.15, 0)
@@ -653,7 +680,7 @@ export function WorkshopScene() {
         // second shelf: boxes
         for (let i = 0; i < 4; i++) box(g, 0.6, 0.55 + rnd(i) * 0.2, 0.9, M(0xb88a5a, 0.9), 0.25, 5.65 + (0.55 + rnd(i) * 0.2) / 2 - 0.2, -3.6 + i * 1.0)
         // photo frame
-        const ph = frame(0.5, 7.3, 0, 2.2, 2.8, "/profile.jpg", Math.PI / 2)
+        const ph = frame(-15.85, 7.4, -1, 2.2, 2.8, "/profile.jpg", Math.PI / 2, "about")
         void ph
         // string lights
       }
@@ -670,7 +697,7 @@ export function WorkshopScene() {
       }
       const neon = canvasTex(512, 160, (g, w, h) => {
         g.clearRect(0, 0, w, h)
-        g.font = "700 70px 'Arial Narrow', Impact, sans-serif"
+        g.font = "700 54px 'Arial Narrow', Impact, sans-serif"
         g.textAlign = "center"
         g.textBaseline = "middle"
         g.shadowColor = "#ff8a3d"
@@ -682,6 +709,124 @@ export function WorkshopScene() {
       })
       const sign = add(room, new THREE.PlaneGeometry(3.4, 1.06), new THREE.MeshBasicMaterial({ map: neon.t, transparent: true, opacity: 0.6, toneMapped: false, depthWrite: false }), 13, 9.0, -6.9)
       void sign
+
+      // ---------- right wall: laptop (terminal), pinboard (socials), mailbox (contact) ----------
+      {
+        const lap = new THREE.Group()
+        lap.userData.focus = "terminal"
+        lap.position.set(15.0, 2.71, -0.7)
+        room.add(lap)
+        box(lap, 1.0, 0.05, 1.25, M(0x2b2d33, 0.4, 0.6), -0.1, 0.03, 0)
+        box(lap, 0.8, 0.02, 0.9, M(0x15161a, 0.6), -0.15, 0.065, 0)
+        const lid = new THREE.Group()
+        lid.position.set(0.38, 0.05, 0)
+        lid.rotation.z = -0.28
+        lap.add(lid)
+        box(lid, 0.05, 0.85, 1.25, M(0x2b2d33, 0.4, 0.6), 0, 0.43, 0)
+        const term = canvasTex(512, 340, (g, w, h) => {
+          g.fillStyle = "#0a0f0a"
+          g.fillRect(0, 0, w, h)
+          g.font = "20px monospace"
+          const lines = ["$ whoami", "subit — creative dev & designer", "$ ls skills/", "coding  web-design  video  graphic", "$ cat status.txt", "open for work", "$ _"]
+          lines.forEach((l, i) => {
+            g.fillStyle = l.startsWith("$") ? "#7ee787" : "#cfe8cf"
+            g.fillText(l, 18, 40 + i * 34)
+          })
+        })
+        extraTex.push(term)
+        const scr = add(lid, new THREE.PlaneGeometry(1.15, 0.75), new THREE.MeshBasicMaterial({ map: term.t, toneMapped: false }), -0.03, 0.43, 0)
+        scr.rotation.y = -Math.PI / 2
+
+        // pinboard
+        const pb = new THREE.Group()
+        pb.userData.focus = "socials"
+        pb.position.set(15.9, 5.5, 3.4)
+        pb.rotation.y = -Math.PI / 2
+        room.add(pb)
+        const board = canvasTex(512, 360, (g, w, h) => {
+          g.fillStyle = "#a47a4c"
+          g.fillRect(0, 0, w, h)
+          for (let i = 0; i < 900; i++) {
+            g.fillStyle = `rgba(${rnd(i) > 0.5 ? "70,40,15" : "230,190,140"},${rnd(i + 3) * 0.18})`
+            g.fillRect(rnd(i + 1) * w, rnd(i + 2) * h, 2 + rnd(i + 4) * 3, 2 + rnd(i + 5) * 3)
+          }
+          const names = ["Instagram", "TikTok", "Discord", "Pinterest", "Telegram", "Facebook"]
+          names.forEach((n, i) => {
+            const x = 28 + (i % 3) * 160 + rnd(i + 11) * 12
+            const y = 36 + Math.floor(i / 3) * 160 + rnd(i + 21) * 10
+            g.save()
+            g.translate(x + 62, y + 60)
+            g.rotate((rnd(i + 31) - 0.5) * 0.14)
+            g.fillStyle = "#f3efe6"
+            g.fillRect(-62, -60, 124, 120)
+            g.fillStyle = palette[i % 6]
+            g.fillRect(-62, -60, 124, 62)
+            g.fillStyle = "#222"
+            g.font = "700 17px sans-serif"
+            g.textAlign = "center"
+            g.fillText(n, 0, 36)
+            g.fillStyle = "#d32f2f"
+            g.beginPath()
+            g.arc(0, -56, 7, 0, 6.3)
+            g.fill()
+            g.restore()
+          })
+        })
+        add(pb, new THREE.PlaneGeometry(4.4, 3.1), new THREE.MeshStandardMaterial({ map: board.t, roughness: 0.95 }), 0, 0, 0.02)
+        box(pb, 4.6, 0.12, 0.1, M(0x2a1d14, 0.6), 0, 1.6, 0.04)
+        box(pb, 4.6, 0.12, 0.1, M(0x2a1d14, 0.6), 0, -1.6, 0.04)
+        box(pb, 0.12, 3.3, 0.1, M(0x2a1d14, 0.6), 2.3, 0, 0.04)
+        box(pb, 0.12, 3.3, 0.1, M(0x2a1d14, 0.6), -2.3, 0, 0.04)
+        extraTex.push(board)
+
+        // mailbox
+        const mb = new THREE.Group()
+        mb.userData.focus = "contact"
+        mb.position.set(15.35, 4.3, -4.6)
+        room.add(mb)
+        box(mb, 1.0, 0.9, 1.5, M(0xb52d28, 0.45, 0.2), 0, 0, 0)
+        const top = cyl(mb, 0.5, 0.5, 1.5, M(0xb52d28, 0.45, 0.2), 0, 0.45, 0, 16)
+        top.rotation.x = Math.PI / 2
+        box(mb, 0.06, 0.6, 1.0, M(0x111111, 0.5), -0.5, 0.1, 0)
+        box(mb, 0.06, 0.4, 0.08, M(0xffd23a, 0.5), -0.05, 0.95, 0.9)
+        const env = box(mb, 0.03, 0.5, 0.75, M(0xf3efe6, 0.9), -0.52, 0.25, 0)
+        env.rotation.z = 0.12
+        box(mb, 0.04, 0.25, 0.6, M(0xb52d28, 0.6), -0.55, 0.12, 0)
+      }
+
+      // ---------- hotspot beacons ----------
+      const ringTex = canvasTex(128, 128, (g, w, h) => {
+        g.strokeStyle = "rgba(255,255,255,.95)"
+        g.lineWidth = 7
+        g.beginPath()
+        g.arc(w / 2, h / 2, 44, 0, 6.3)
+        g.stroke()
+        g.fillStyle = "rgba(255,255,255,1)"
+        g.beginPath()
+        g.arc(w / 2, h / 2, 15, 0, 6.3)
+        g.fill()
+      }).t
+      const beaconPos: Record<string, [number, number, number]> = {
+        coding: [-9, 6.0, -4.5],
+        webdesign: [-3, 6.0, -4.5],
+        video: [3, 6.0, -4.5],
+        graphic: [9, 5.7, -4.5],
+        about: [-14.6, 7.0, 1.4],
+        work: [0, 9.3, -6.2],
+        socials: [15.2, 6.9, 3.4],
+        terminal: [14.0, 4.5, -0.7],
+        contact: [14.9, 5.6, -4.6],
+      }
+      const beacons: { key: string; s: THREE.Sprite }[] = []
+      Object.entries(beaconPos).forEach(([key, p]) => {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTex, color: new THREE.Color(accent), transparent: true, opacity: 0.9, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }))
+        sp.position.set(p[0], p[1], p[2])
+        sp.scale.set(0.9, 0.9, 1)
+        sp.renderOrder = 20
+        sp.userData.focus = key
+        scene.add(sp)
+        beacons.push({ key, s: sp })
+      })
 
       // ---------- ambient light / dust ----------
       const hemi = new THREE.HemisphereLight(0xffe4c0, 0x2a1c12, 0.55)
@@ -708,80 +853,33 @@ export function WorkshopScene() {
       )
       scene.add(dust)
 
-      // ---------- camera path driven by scroll ----------
+      // ---------- camera poses, one per focus key ----------
       const P = (px: number, py: number, pz: number, tx: number, ty: number, tz: number): Pose => ({
         pos: new THREE.Vector3(px, py, pz),
         tgt: new THREE.Vector3(tx, ty, tz),
       })
-      let anchors: Anchor[] = []
-      let cutoff = Infinity
-      let ranges: { a: number; b: number; v: number }[] = []
-      let scrim = -1
+      const poseCache = new Map<string, Pose>()
+      const poseFor = (key: string): Pose => {
+        const ck = key + (narrow ? "n" : "d")
+        const hit = poseCache.get(ck)
+        if (hit) return hit
+        const zb = narrow ? 7 : 4.6
+        const si = SKILLS.indexOf(key)
+        let pose: Pose
+        if (si >= 0) pose = P(STATION_X[si] * 0.95, 3.7, zb, STATION_X[si], 3.1, -6)
+        else if (key === "about") pose = narrow ? P(-5, 4.6, 8, -16, 4.8, -1) : P(-6.5, 4.6, 4.5, -16, 4.8, -1)
+        else if (key === "work") pose = narrow ? P(0, 5.6, 15, 0, 6.2, -6) : P(0, 5.6, 10.5, 0, 6.4, -6)
+        else if (key === "socials") pose = narrow ? P(7, 4.8, 11, 16, 5.0, 3.2) : P(9, 4.8, 7.5, 16, 5.0, 3.2)
+        else if (key === "terminal") pose = narrow ? P(8, 4.2, 6, 15.2, 3.3, -0.7) : P(9.5, 4.2, 3.2, 15.2, 3.3, -0.7)
+        else if (key === "contact") pose = narrow ? P(8, 4.4, 3, 16, 4.4, -4.4) : P(9.5, 4.4, -0.2, 16, 4.4, -4.4)
+        else pose = narrow ? P(0, 4.8, 19, 0, 3.4, -6) : P(0, 4.6, 15, 0, 3.4, -6)
+        poseCache.set(ck, pose)
+        return pose
+      }
       const measure = () => {
         narrow = window.innerWidth < 760
-        const vh = window.innerHeight
-        const top = (id: string) => {
-          const e = document.getElementById(id)
-          if (!e) return null
-          return { y: e.getBoundingClientRect().top + window.scrollY, h: e.offsetHeight }
-        }
-        const what = top("what")
-        const about = top("about")
-        const proj = top("projects")
-        const zb = narrow ? 5.5 : 3.4
-        const heroP = narrow ? P(0, 4.8, 19, 0, 3.4, -6) : P(0, 4.6, 15, 0, 3.4, -6)
-        const stP = (i: number) => P(STATION_X[i] * 0.92, 3.5, zb, STATION_X[i], 3.0, -6)
-        const out: Anchor[] = [{ y: 0, ...heroP }]
-        if (what) {
-          const R = Math.max(1, what.h - vh)
-          out.push({ y: what.y - vh * 0.1, ...stP(0) })
-          for (let i = 0; i < 4; i++) out.push({ y: what.y + R * (0.1 + 0.8 * (i / 3)), ...stP(i) })
-          out.push({ y: what.y + what.h, ...stP(3) })
-        }
-        if (about) {
-          out.push({ y: about.y + vh * 0.4, ...(narrow ? P(-5, 3.6, 8, -16, 3.8, -1) : P(-4, 3.6, 6, -16, 3.8, -1)) })
-          out.push({ y: about.y + about.h * 0.8, ...(narrow ? P(-6, 4.6, 5, -16, 5.4, -1) : P(-8, 4.6, 3, -16, 5.6, -1)) })
-        }
-        if (proj) {
-          out.push({ y: proj.y + vh * 0.1, ...(narrow ? P(0, 5.5, 13, 0, 5.8, -6) : P(0, 5.2, 9.5, 0, 5.9, -6)) })
-          out.push({ y: proj.y + proj.h, ...(narrow ? P(0, 5.5, 13, 0, 5.8, -6) : P(0, 5.2, 9.5, 0, 5.9, -6)) })
-          out.push({ y: proj.y + proj.h + vh * 1.5, ...(narrow ? P(0, 5, 21, 0, 3.6, -6) : P(0, 5.6, 18, 0, 3.8, -6)) })
-          cutoff = proj.y + proj.h + vh * 3.0
-        }
-        out.sort((a, b) => a.y - b.y)
-        for (let i = 1; i < out.length; i++) if (out[i].y <= out[i - 1].y) out[i].y = out[i - 1].y + 1
-        anchors = out
-        ranges = []
-        if (what) ranges.push({ a: what.y, b: what.y + what.h, v: 0.12 })
-        if (about) ranges.push({ a: about.y - vh * 0.3, b: about.y + about.h, v: 0.34 })
-        if (proj) ranges.push({ a: proj.y - vh * 0.2, b: proj.y + proj.h, v: 0.26 })
       }
-      const tmpPos = new THREE.Vector3()
-      const tmpTgt = new THREE.Vector3()
-      const sample = (y: number) => {
-        if (!anchors.length) return
-        if (y <= anchors[0].y) {
-          tmpPos.copy(anchors[0].pos)
-          tmpTgt.copy(anchors[0].tgt)
-          return
-        }
-        for (let i = 1; i < anchors.length; i++) {
-          if (y <= anchors[i].y) {
-            const a = anchors[i - 1]
-            const b = anchors[i]
-            const t = smooth((y - a.y) / (b.y - a.y))
-            tmpPos.lerpVectors(a.pos, b.pos, t)
-            tmpTgt.lerpVectors(a.tgt, b.tgt, t)
-            return
-          }
-        }
-        const l = anchors[anchors.length - 1]
-        tmpPos.copy(l.pos)
-        tmpTgt.copy(l.tgt)
-      }
-      measure()
-      const ro = new ResizeObserver(() => measure())
-      ro.observe(document.body)
+      let scrim = 0
 
       // ---------- theme ----------
       let day = false
@@ -789,6 +887,7 @@ export function WorkshopScene() {
         day = document.documentElement.getAttribute("data-mood") === "day"
         readAccent()
         ledMats.forEach((m) => m.emissive.set(accent))
+        beacons.forEach((b) => (b.s.material as THREE.SpriteMaterial).color.set(accent))
         hemi.intensity = day ? 1.3 : 0.55
         renderer.toneMappingExposure = day ? 1.3 : 0.95
         const bg = day ? 0x3a2f26 : 0x120d09
@@ -807,11 +906,46 @@ export function WorkshopScene() {
       const wallPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 3.5)
       const hit = new THREE.Vector3()
       let flick = 0
-      const onMove = (e: PointerEvent) => {
-        ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1)
+      const tip = document.createElement("div")
+      tip.className = "ws-tip"
+      el.appendChild(tip)
+      let moved = false
+      let hoverKey: string | null = null
+      const setHover = (k: string | null) => {
+        if (k === hoverKey) return
+        hoverKey = k
+        document.body.style.cursor = k ? "pointer" : ""
+        tip.textContent = k ? FOCUS_LABELS[k] ?? "" : ""
+        tip.style.opacity = k ? "1" : "0"
       }
-      const onDown = () => {
+      const pickAt = (): string | null => {
+        ray.setFromCamera(ndc, camera)
+        const hits = ray.intersectObjects(scene.children, true)
+        for (const h of hits) {
+          let o: THREE.Object3D | null = h.object
+          while (o) {
+            if (o.userData.focus) return o.userData.focus as string
+            o = o.parent
+          }
+        }
+        return null
+      }
+      const overUi = (e: Event) => !!(e.target as HTMLElement | null)?.closest?.("[data-ws-ui]")
+      const onMove = (e: PointerEvent) => {
+        if (overUi(e)) {
+          setHover(null)
+          return
+        }
+        ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1)
+        tip.style.transform = `translate(${e.clientX + 16}px,${e.clientY + 14}px)`
+        moved = true
+      }
+      const onDown = (e: PointerEvent) => {
+        if (overUi(e)) return
+        ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1)
         flick = 1
+        const k = pickAt()
+        if (k) pickRef.current(k)
       }
       window.addEventListener("pointermove", onMove, { passive: true })
       window.addEventListener("pointerdown", onDown, { passive: true })
@@ -827,9 +961,13 @@ export function WorkshopScene() {
       window.addEventListener("resize", resize)
 
       // ---------- loop ----------
-      const camPos = new THREE.Vector3().copy(anchors[0]?.pos ?? new THREE.Vector3(0, 4.6, 15))
-      const camTgt = new THREE.Vector3().copy(anchors[0]?.tgt ?? new THREE.Vector3(0, 3.4, -6))
+      const camPos = new THREE.Vector3().copy(poseFor(focusRef.current).pos)
+      const camTgt = new THREE.Vector3().copy(poseFor(focusRef.current).tgt)
+      const vo = new THREE.Vector2(0, 0)
+      let voSet = false
       const look = new THREE.Vector3()
+      const tmpPos = new THREE.Vector3()
+      const tmpTgt = new THREE.Vector3()
       let raf = 0
       let last = performance.now()
       let t = 0
@@ -837,29 +975,57 @@ export function WorkshopScene() {
       let stillShot = false
 
       const place = (dt: number, snap: boolean) => {
-        sample(window.scrollY)
-        const k = snap ? 1 : 1 - Math.exp(-dt * 4.5)
+        const key = focusRef.current
+        const pose = poseFor(key)
+        tmpPos.copy(pose.pos)
+        tmpTgt.copy(pose.tgt)
+        if (key === "home") {
+          tmpPos.x += Math.sin(t * 0.12) * 2.4
+          tmpTgt.x += Math.sin(t * 0.12 + 1) * 0.9
+        }
+        const k = snap ? 1 : 1 - Math.exp(-dt * 3.2)
         camPos.lerp(tmpPos, k)
         camTgt.lerp(tmpTgt, k)
-        camera.position.set(camPos.x + ndc.x * 0.7, camPos.y + ndc.y * 0.35, camPos.z)
-        look.set(camTgt.x + ndc.x * 0.8, camTgt.y + ndc.y * 0.4, camTgt.z)
+        camera.position.set(camPos.x + ndc.x * 0.5, camPos.y + ndc.y * 0.25, camPos.z)
+        look.set(camTgt.x + ndc.x * 0.6, camTgt.y + ndc.y * 0.3, camTgt.z)
         camera.lookAt(look)
+        // when a panel is open, slide the picture aside so the station sits beside it
+        const open = key !== "home"
+        const tx = open && !narrow ? 0.2 : 0
+        const ty = open && narrow ? 0.16 : 0
+        vo.x += (tx - vo.x) * (snap ? 1 : 1 - Math.exp(-dt * 4))
+        vo.y += (ty - vo.y) * (snap ? 1 : 1 - Math.exp(-dt * 4))
+        const W = window.innerWidth
+        const H = window.innerHeight
+        if (Math.abs(vo.x) > 0.0005 || Math.abs(vo.y) > 0.0005) {
+          camera.setViewOffset(W, H, vo.x * W, vo.y * H, W, H)
+          voSet = true
+        } else if (voSet) {
+          camera.clearViewOffset()
+          voSet = false
+        }
       }
 
       const frame1 = (now: number) => {
         raf = requestAnimationFrame(frame1)
         const dt = Math.min(0.05, (now - last) / 1000)
         last = now
-        if (window.scrollY > cutoff) return // the light panel covers the room: skip rendering
         t += dt
         place(dt, false)
-        {
-          const y = window.scrollY
-          let target = 0
-          for (const r of ranges) if (y >= r.a && y < r.b) target = r.v
-          scrim += ((scrim < 0 ? target : target) - scrim) * (scrim < 0 ? 1 : 1 - Math.exp(-dt * 3))
-          el.style.setProperty("--ws-scrim", scrim.toFixed(2))
+        if (moved) {
+          moved = false
+          if (!coarse) setHover(pickAt())
         }
+        beacons.forEach((b, i) => {
+          const hv = hoverKey === b.key
+          const act = focusRef.current === b.key
+          const m = b.s.material as THREE.SpriteMaterial
+          b.s.scale.setScalar(0.9 * (hv ? 1.4 : 1) * (0.88 + 0.12 * Math.sin(t * 2.4 + i)))
+          const want = act ? 0 : hv ? 1 : focusRef.current === "home" ? 0.8 : 0.4
+          m.opacity += (want - m.opacity) * (1 - Math.exp(-dt * 6))
+        })
+        scrim += ((focusRef.current === "home" ? 0 : 0.14) - scrim) * (1 - Math.exp(-dt * 3))
+        el.style.setProperty("--ws-scrim", scrim.toFixed(2))
         // station lamps: the one the camera is looking at glows brightest
         STATION_X.forEach((x, i) => {
           const w = 1 - clamp01(Math.abs(camTgt.x - x) / 6)
@@ -898,6 +1064,9 @@ export function WorkshopScene() {
         renderer.render(scene, camera)
       }
 
+      kickRef.current = () => {
+        if (reduce) renderOnce()
+      }
       const start = () => {
         if (!raf) {
           last = performance.now()
@@ -926,7 +1095,6 @@ export function WorkshopScene() {
 
       cleanup = () => {
         stop()
-        ro.disconnect()
         window.removeEventListener("resize", resize)
         window.removeEventListener("pointermove", onMove)
         window.removeEventListener("pointerdown", onDown)
@@ -941,6 +1109,10 @@ export function WorkshopScene() {
         mats.forEach((m) => m.dispose())
         ;[floorT, pegT, wallT, rugT, codeS, webS, vidS, palS, paperS, neon].forEach((c) => c.t.dispose())
         glowTex.dispose()
+        ringTex.dispose()
+        extraTex.forEach((c) => c.t.dispose())
+        tip.remove()
+        document.body.style.cursor = ""
         frameTexs.forEach((x) => x.dispose())
         renderer.dispose()
         renderer.domElement.remove()
