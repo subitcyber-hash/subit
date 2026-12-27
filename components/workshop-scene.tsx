@@ -2,6 +2,11 @@
 
 import { useEffect, useRef } from "react"
 import * as THREE from "three"
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js"
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js"
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js"
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js"
+import { buildHouse, buildDecor, type HouseApi, type DecorApi } from "@/components/workshop-house"
 
 // Full-site 3D background: Subit's workshop. One warm room with a station for everything he makes —
 // coding bench, web-design desk, video-editing desk, graphic-design drafting table — plus a pegboard of tools,
@@ -48,14 +53,19 @@ export const FOCUS_LABELS: Record<string, string> = {
   socials: "Pinboard · Socials",
   terminal: "Laptop · Terminal",
   contact: "Mailbox · Contact",
+  favorites: "TV · My favourites",
 }
 const SKILLS = ["coding", "webdesign", "video", "graphic"]
 
-export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: string) => void }) {
+export function WorkshopScene({ focus, onPick, onTour }: { focus: string; onPick: (k: string) => void; onTour?: (u: number) => void }) {
   const host = useRef<HTMLDivElement>(null)
   const focusRef = useRef(focus)
   const pickRef = useRef(onPick)
   const kickRef = useRef<() => void>(() => {})
+  const tourRef = useRef(onTour)
+  useEffect(() => {
+    tourRef.current = onTour
+  }, [onTour])
   useEffect(() => {
     focusRef.current = focus
     kickRef.current()
@@ -83,13 +93,13 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
       renderer.setSize(window.innerWidth, window.innerHeight)
       renderer.outputColorSpace = THREE.SRGBColorSpace
       renderer.toneMapping = THREE.ACESFilmicToneMapping
-      renderer.toneMappingExposure = 0.95
-      renderer.setClearColor(0x120d09)
+      renderer.toneMappingExposure = 1.15
+      renderer.setClearColor(0x070b18)
       el.prepend(renderer.domElement)
 
       const scene = new THREE.Scene()
-      scene.fog = new THREE.Fog(0x120d09, 24, 52)
-      const camera = new THREE.PerspectiveCamera(narrow ? 66 : 50, window.innerWidth / window.innerHeight, 0.1, 80)
+      scene.fog = new THREE.Fog(0x0a1020, 90, 230)
+      const camera = new THREE.PerspectiveCamera(narrow ? 66 : 50, window.innerWidth / window.innerHeight, 0.1, 500)
 
       // ---------- materials ----------
       const mats = new Map<string, THREE.MeshStandardMaterial>()
@@ -229,6 +239,35 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
 
       const extraTex: ReturnType<typeof canvasTex>[] = []
       const palette = ["#ff5d5d", "#ffb35c", "#ffe066", "#6be39a", "#6bc6ff", "#b48cff"]
+      const uiS = canvasTex(320, 512, (g, w, h) => {
+        g.fillStyle = "#0f1014"
+        g.fillRect(0, 0, w, h)
+        g.fillStyle = "#1b1d24"
+        g.fillRect(0, 0, w, 40)
+        g.fillStyle = "#f2f2f2"
+        g.fillRect(16, 16, 60, 8)
+        for (let i = 0; i < 3; i++) g.fillRect(200 + i * 34, 17, 22, 6)
+        const gr = g.createLinearGradient(16, 60, w - 16, 220)
+        gr.addColorStop(0, "#ff7ab0")
+        gr.addColorStop(1, "#6b4cff")
+        g.fillStyle = gr
+        g.fillRect(16, 60, w - 32, 170)
+        g.fillStyle = "rgba(255,255,255,.95)"
+        g.fillRect(34, 92, 170, 20)
+        g.fillRect(34, 124, 120, 10)
+        g.fillStyle = "#0b0b0b"
+        g.fillRect(34, 164, 90, 28)
+        for (let i = 0; i < 4; i++) {
+          g.fillStyle = "#1b1d24"
+          g.fillRect(16, 250 + i * 62, w - 32, 54)
+          g.fillStyle = palette[i]
+          g.fillRect(26, 260 + i * 62, 34, 34)
+          g.fillStyle = "#e8e8ec"
+          g.fillRect(74, 264 + i * 62, 130, 9)
+          g.fillStyle = "#59606d"
+          g.fillRect(74, 282 + i * 62, 180, 6)
+        }
+      })
       const drawCode = (t: number) => {
         const { g, c } = codeS
         g.fillStyle = "#0d1117"
@@ -342,29 +381,40 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
       }
       const drawPal = (t: number) => {
         const { g, c } = palS
-        g.fillStyle = "#14151a"
+        g.fillStyle = "#eef0f6"
         g.fillRect(0, 0, c.width, c.height)
+        const hg = g.createLinearGradient(0, 0, c.width, 0)
+        hg.addColorStop(0, "#7d2ae8")
+        hg.addColorStop(1, "#00c4cc")
+        g.fillStyle = hg
+        g.fillRect(0, 0, c.width, 26)
+        g.fillStyle = "#fff"
+        g.fillRect(12, 9, 54, 8)
+        g.fillStyle = "#fff"
+        g.fillRect(0, 26, 36, c.height)
+        for (let i = 0; i < 5; i++) {
+          g.fillStyle = i === Math.floor(t * 0.5) % 5 ? "#7d2ae8" : "#c9ced9"
+          g.fillRect(8, 40 + i * 28, 20, 18)
+        }
+        g.fillStyle = "#fff"
+        g.fillRect(56, 40, 190, 140)
+        const pg = g.createLinearGradient(56, 40, 246, 180)
+        pg.addColorStop(0, "#ff7ab0")
+        pg.addColorStop(1, "#ffb35c")
+        g.fillStyle = pg
+        g.fillRect(64, 48, 174, 124)
+        g.fillStyle = "#fff"
+        g.fillRect(78, 70, 120, 14)
+        g.fillRect(78, 92, 80, 8)
+        g.beginPath()
+        g.arc(190, 130, 26, 0, 6.3)
+        g.fill()
         palette.forEach((col, i) => {
           g.fillStyle = col
           g.beginPath()
-          g.arc(40 + i * 48, 50, 18, 0, 6.3)
+          g.arc(268 + (i % 2) * 20, 52 + Math.floor(i / 2) * 22, 8, 0, 6.3)
           g.fill()
-          if (i === Math.floor(t * 0.7) % 6) {
-            g.strokeStyle = "#fff"
-            g.lineWidth = 3
-            g.beginPath()
-            g.arc(40 + i * 48, 50, 24, 0, 6.3)
-            g.stroke()
-          }
         })
-        g.fillStyle = accent
-        g.beginPath()
-        g.arc(110, 135, 44, 0, 6.3)
-        g.fill()
-        g.fillStyle = "#ffb35c"
-        g.globalAlpha = 0.8
-        g.fillRect(150, 100, 90, 70)
-        g.globalAlpha = 1
         palS.t.needsUpdate = true
       }
       const drawAll = (t: number) => {
@@ -377,30 +427,35 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
 
       const screenMat = (tex: THREE.Texture) => new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: 0xdddddd })
 
-      // ---------- room ----------
+      const glowTex = canvasTex(128, 128, (g, w, h) => {
+        const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2)
+        r.addColorStop(0, "rgba(255,255,255,1)")
+        r.addColorStop(0.35, "rgba(255,255,255,.35)")
+        r.addColorStop(1, "rgba(255,255,255,0)")
+        g.fillStyle = r
+        g.fillRect(0, 0, w, h)
+      }).t
+
+      // ---------- room + house ----------
       const room = new THREE.Group()
       scene.add(room)
-      const floor = add(room, new THREE.PlaneGeometry(36, 34), new THREE.MeshStandardMaterial({ map: floorT.t, roughness: 0.78, metalness: 0.02 }), 0, 0, 7)
-      floor.rotation.x = -Math.PI / 2
-      const wallMat = new THREE.MeshStandardMaterial({ map: wallT.t, roughness: 0.95 })
-      const back = add(room, new THREE.PlaneGeometry(36, 10), wallMat, 0, 5, -7)
-      const leftW = add(room, new THREE.PlaneGeometry(34, 10), wallMat, -16, 5, 7)
-      leftW.rotation.y = Math.PI / 2
-      const rightW = add(room, new THREE.PlaneGeometry(34, 10), wallMat, 16, 5, 7)
-      rightW.rotation.y = -Math.PI / 2
-      void back
-      const ceil = add(room, new THREE.PlaneGeometry(36, 34), M(0x1c1511, 1), 0, 10, 7)
-      ceil.rotation.x = Math.PI / 2
-      // wainscot + trim
-      box(room, 36, 2.3, 0.15, M(0x2c2119, 0.7), 0, 1.15, -6.95)
-      box(room, 36, 0.14, 0.2, M(0x1a120c, 0.6), 0, 2.33, -6.92)
-      box(room, 0.15, 2.3, 34, M(0x2c2119, 0.7), -15.95, 1.15, 7)
-      box(room, 0.15, 2.3, 34, M(0x2c2119, 0.7), 15.95, 1.15, 7)
-      // ceiling beams
-      for (let z = -4; z <= 18; z += 5.5) box(room, 36, 0.5, 0.5, M(0x2a1e15, 0.9), 0, 9.75, z)
-      // rug
-      const rug = add(room, new THREE.PlaneGeometry(14, 9), new THREE.MeshStandardMaterial({ map: rugT.t, roughness: 1 }), 0, 0.02, 2.2)
-      rug.rotation.x = -Math.PI / 2
+      let houseApi: HouseApi = null as unknown as HouseApi
+      houseApi = buildHouse({
+        scene,
+        room,
+        M,
+        box,
+        cyl,
+        add,
+        canvasTex,
+        rnd,
+        palette,
+        accent,
+        glowTex,
+        coarse,
+        maps: { floor: floorT.t, wall: wallT.t, rug: rugT.t },
+        track: (t) => extraTex.push(t),
+      })
 
       // ---------- pegboards with tools ----------
       const steel = M(0xbfc3c9, 0.35, 0.8)
@@ -499,13 +554,28 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
       }
       const chair = (g: THREE.Group) => {
         const c = new THREE.Group()
-        c.position.set(2.9, 0, 1.9)
-        c.rotation.y = -0.7
+        c.position.set(2.85, 0, 0.7)
+        c.rotation.y = -0.55
+        c.scale.setScalar(0.88)
         g.add(c)
-        cyl(c, 0.5, 0.5, 0.08, chairMat, 0, 0.1, 0, 5)
-        cyl(c, 0.07, 0.07, 1.2, black, 0, 0.7, 0)
-        box(c, 1.5, 0.22, 1.3, chairMat, 0, 1.4, 0)
-        box(c, 1.4, 1.7, 0.2, chairMat, 0, 2.4, 0.6)
+        const red = M(0xc0262b, 0.55)
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * 6.28
+          const arm = box(c, 0.1, 0.08, 0.75, chairMat, Math.cos(a) * 0.38, 0.22, Math.sin(a) * 0.38)
+          arm.rotation.y = -a + Math.PI / 2
+          cyl(c, 0.07, 0.07, 0.14, black, Math.cos(a) * 0.72, 0.07, Math.sin(a) * 0.72, 8)
+        }
+        cyl(c, 0.08, 0.08, 1.1, black, 0, 0.8, 0, 8)
+        box(c, 1.5, 0.3, 1.4, chairMat, 0, 1.4, 0)
+        box(c, 1.5, 0.08, 0.2, red, 0, 1.58, -0.5)
+        const back = box(c, 1.45, 2.3, 0.34, chairMat, 0, 2.75, 0.62)
+        back.rotation.x = -0.12
+        for (const sx of [-1, 1]) {
+          box(c, 0.28, 1.5, 0.4, chairMat, sx * 0.78, 2.5, 0.55).rotation.x = -0.12
+          box(c, 0.18, 0.1, 0.9, black, sx * 0.9, 2.0, -0.1)
+        }
+        box(c, 0.5, 2.0, 0.37, red, 0, 2.75, 0.55).rotation.x = -0.12
+        box(c, 0.7, 0.45, 0.22, red, 0, 3.95, 0.62).rotation.x = -0.12
       }
       const monitor = (g: THREE.Group, w: number, h: number, tex: THREE.Texture, x = 0, rotY = 0, zOff = -0.4) => {
         const m = new THREE.Group()
@@ -561,14 +631,6 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
         g.add(pl)
         stLights[idx] = pl
       }
-      const glowTex = canvasTex(128, 128, (g, w, h) => {
-        const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2)
-        r.addColorStop(0, "rgba(255,255,255,1)")
-        r.addColorStop(0.35, "rgba(255,255,255,.35)")
-        r.addColorStop(1, "rgba(255,255,255,0)")
-        g.fillStyle = r
-        g.fillRect(0, 0, w, h)
-      }).t
 
       const stations: THREE.Group[] = STATION_X.map((x) => {
         const g = new THREE.Group()
@@ -582,8 +644,7 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
         const g = stations[0]
         desk(g)
         chair(g)
-        monitor(g, 2.7, 1.5, codeS.t, 0.2, 0)
-        monitor(g, 1.0, 1.7, webS.t, -1.95, 0.35, -0.2)
+        monitor(g, 3.7, 1.4, codeS.t, 0.1, 0)
         keyboard(g, 0.1)
         mug(g, 1.7, 0.6, 0xe8e2d4)
         lampOnDesk(g, -1.7, 0.45)
@@ -595,7 +656,7 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
         const g = stations[1]
         desk(g)
         chair(g)
-        monitor(g, 3.0, 1.7, webS.t, 0, 0)
+        monitor(g, 1.5, 2.4, uiS.t, 0.3, 0)
         keyboard(g, 0)
         mug(g, -1.8, 0.6, 0xffb35c)
         const pot = cyl(g, 0.22, 0.17, 0.3, M(0xc86a3a, 0.8), 1.8, 2.65, 0.2, 12)
@@ -794,6 +855,79 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
         box(mb, 0.04, 0.25, 0.6, M(0xb52d28, 0.6), -0.55, 0.12, 0)
       }
 
+      // ---------- workroom decor + desk props ----------
+      const decorApi: DecorApi = buildDecor({
+        scene,
+        room,
+        M,
+        box,
+        cyl,
+        add,
+        canvasTex,
+        rnd,
+        palette,
+        accent,
+        glowTex,
+        coarse,
+        maps: { floor: floorT.t, wall: wallT.t, rug: rugT.t },
+        track: (t) => extraTex.push(t),
+        stations,
+        leds: ledMats,
+      })
+
+      // ---------- shadows (baked once: the room is static) + bloom ----------
+      const keySpot = new THREE.SpotLight(0xffe2b8, coarse ? 0 : 90, 42, 1.0, 0.7, 2)
+      keySpot.position.set(0, 9.3, 9)
+      keySpot.target.position.set(0, 2, -6)
+      scene.add(keySpot, keySpot.target)
+      const useShadows = !coarse && !reduce
+      if (useShadows) {
+        renderer.shadowMap.enabled = true
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap
+        renderer.shadowMap.autoUpdate = false
+        const ml = houseApi.lights.moon
+        ml.castShadow = true
+        ml.shadow.mapSize.set(2048, 2048)
+        ml.shadow.camera.left = -48
+        ml.shadow.camera.right = 48
+        ml.shadow.camera.top = 48
+        ml.shadow.camera.bottom = -48
+        ml.shadow.camera.near = 1
+        ml.shadow.camera.far = 170
+        ml.shadow.bias = -0.0004
+        ml.shadow.normalBias = 0.06
+        keySpot.castShadow = true
+        keySpot.shadow.mapSize.set(1024, 1024)
+        keySpot.shadow.bias = -0.0005
+        keySpot.shadow.normalBias = 0.04
+        scene.traverse((o) => {
+          const m = o as THREE.Mesh
+          if (!m.isMesh) return
+          const mat = Array.isArray(m.material) ? m.material[0] : m.material
+          if (!(mat instanceof THREE.MeshStandardMaterial)) return
+          m.receiveShadow = true
+          m.castShadow = !(m.geometry instanceof THREE.PlaneGeometry)
+        })
+        const bake = () => {
+          renderer.shadowMap.needsUpdate = true
+        }
+        bake()
+        window.setTimeout(bake, 1500)
+        window.setTimeout(bake, 4500)
+      }
+      let composer: EffectComposer | null = null
+      if (!coarse && !reduce) {
+        const rt = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, { type: THREE.HalfFloatType, samples: 4 })
+        composer = new EffectComposer(renderer, rt)
+        composer.addPass(new RenderPass(scene, camera))
+        composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.3, 0.5, 1.1))
+        composer.addPass(new OutputPass())
+      }
+      const draw = () => {
+        if (composer) composer.render()
+        else renderer.render(scene, camera)
+      }
+
       // ---------- hotspot beacons ----------
       const ringTex = canvasTex(128, 128, (g, w, h) => {
         g.strokeStyle = "rgba(255,255,255,.95)"
@@ -816,6 +950,7 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
         socials: [15.2, 6.9, 3.4],
         terminal: [14.0, 4.5, -0.7],
         contact: [14.9, 5.6, -4.6],
+        favorites: [3, -2.6, -5.6],
       }
       const beacons: { key: string; s: THREE.Sprite }[] = []
       Object.entries(beaconPos).forEach(([key, p]) => {
@@ -829,7 +964,7 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
       })
 
       // ---------- ambient light / dust ----------
-      const hemi = new THREE.HemisphereLight(0xffe4c0, 0x2a1c12, 0.55)
+      const hemi = new THREE.HemisphereLight(0x9fb4e8, 0x2a2018, 0.7)
       scene.add(hemi)
       const fill = new THREE.DirectionalLight(0x9db8ff, 0.35)
       fill.position.set(-10, 12, 14)
@@ -867,6 +1002,7 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
         const si = SKILLS.indexOf(key)
         let pose: Pose
         if (si >= 0) pose = P(STATION_X[si] * 0.95, 3.7, zb, STATION_X[si], 3.1, -6)
+        else if (key === "favorites") pose = narrow ? P(3, -5.4, 6.5, 3, -6.0, -6.4) : P(3, -5.4, 3.6, 3, -6.0, -6.4)
         else if (key === "about") pose = narrow ? P(-5, 4.6, 8, -16, 4.8, -1) : P(-6.5, 4.6, 4.5, -16, 4.8, -1)
         else if (key === "work") pose = narrow ? P(0, 5.6, 15, 0, 6.2, -6) : P(0, 5.6, 10.5, 0, 6.4, -6)
         else if (key === "socials") pose = narrow ? P(7, 4.8, 11, 16, 5.0, 3.2) : P(9, 4.8, 7.5, 16, 5.0, 3.2)
@@ -879,6 +1015,43 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
       const measure = () => {
         narrow = window.innerWidth < 760
       }
+      // ---------- the tour: one spline through the house, scroll moves along it ----------
+      const WP_KEYS: (string | null)[] = [null, null, "favorites", null, null, null, null, "coding", "webdesign", "video", "graphic", "work", "about", "socials", "terminal", "contact"]
+      const WORKROOM = 6
+      const N = WP_KEYS.length
+      const wpIndex: Record<string, number> = {}
+      WP_KEYS.forEach((k, i) => k && (wpIndex[k] = i))
+      let posCurve!: THREE.CatmullRomCurve3
+      let tgtCurve!: THREE.CatmullRomCurve3
+      const buildPath = () => {
+        const pts: Pose[] = [
+          narrow ? P(-24, 7, 74, 0, -1, 5) : P(-30, 6, 58, 0, -1, 5),
+          narrow ? P(2, -5.5, 42, 2, -5.8, 0) : P(2, -5.5, 34, 2, -5.8, 0),
+          poseFor("favorites"),
+          P(12, -5.6, 17.6, 12, -3.2, 8),
+          P(12, -1.2, 11.5, 11, 1.8, 3),
+          P(11.5, 3.6, 6.6, 3, 3.6, -5),
+          poseFor("home"),
+          ...["coding", "webdesign", "video", "graphic", "work", "about", "socials", "terminal", "contact"].map((k) => poseFor(k)),
+        ]
+        posCurve = new THREE.CatmullRomCurve3(pts.map((q) => q.pos.clone()), false, "centripetal")
+        tgtCurve = new THREE.CatmullRomCurve3(pts.map((q) => q.tgt.clone()), false, "centripetal")
+      }
+      buildPath()
+      let uT = 0
+      let u = 0
+      let intro = false
+      let introPending = true
+      let introAt = performance.now() + 2600
+      let snapAt = 0
+      let lastDir = 1
+      let announced = -1
+      let lastTourU = -1
+      const dwell = (uu: number) => {
+        const i = Math.min(N - 2, Math.max(0, Math.floor(uu)))
+        const f = uu - i
+        return i + f * 0.3 + smooth(f) * 0.7
+      }
       let scrim = 0
 
       // ---------- theme ----------
@@ -888,9 +1061,11 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
         readAccent()
         ledMats.forEach((m) => m.emissive.set(accent))
         beacons.forEach((b) => (b.s.material as THREE.SpriteMaterial).color.set(accent))
-        hemi.intensity = day ? 1.3 : 0.55
-        renderer.toneMappingExposure = day ? 1.3 : 0.95
-        const bg = day ? 0x3a2f26 : 0x120d09
+        hemi.intensity = day ? 1.1 : 0.5
+        renderer.toneMappingExposure = day ? 1.4 : 1.15
+        const bg = day ? 0x2a3a5c : 0x070b18
+        houseApi?.setDay(day)
+        houseApi?.sky.forEach((o) => (o.visible = !day || o.type !== "Points"))
         renderer.setClearColor(bg)
         ;(scene.fog as THREE.Fog).color.set(bg)
       }
@@ -947,13 +1122,87 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
         const k = pickAt()
         if (k) pickRef.current(k)
       }
+      // scroll / swipe / keys move along the tour
+      const nudge = (d: number) => {
+        introPending = false
+        intro = false
+        if (focusRef.current !== "home") pickRef.current("home")
+        uT = Math.max(0, Math.min(N - 1, uT + d))
+        announced = -1
+        lastDir = d > 0 ? 1 : -1
+        snapAt = performance.now() + 360
+        if (reduce) {
+          u = uT
+          renderOnce()
+        }
+      }
+      const onWheel = (e: WheelEvent) => {
+        if (overUi(e)) return
+        const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY
+        nudge(THREE.MathUtils.clamp(dy / 650, -0.5, 0.5))
+      }
+      let ty0 = 0
+      const onTS = (e: TouchEvent) => {
+        ty0 = e.touches[0]?.clientY ?? 0
+      }
+      const onTM = (e: TouchEvent) => {
+        if (overUi(e)) return
+        const y = e.touches[0]?.clientY ?? ty0
+        nudge((ty0 - y) / 420)
+        ty0 = y
+      }
+      const onKeyTour = (e: KeyboardEvent) => {
+        const tg = e.target as HTMLElement | null
+        if (tg && /INPUT|TEXTAREA|SELECT/.test(tg.tagName)) return
+        const go = (d: number) => {
+          e.preventDefault()
+          introPending = false
+          intro = false
+          if (focusRef.current !== "home") pickRef.current("home")
+          uT = Math.max(0, Math.min(N - 1, Math.round(uT) + d))
+          announced = -1
+          if (reduce) {
+            u = uT
+            renderOnce()
+          }
+        }
+        if (e.key === "ArrowDown" || e.key === "PageDown") go(1)
+        else if (e.key === "ArrowUp" || e.key === "PageUp") go(-1)
+      }
+      const onGoto = (e: Event) => {
+        const to = Number((e as CustomEvent).detail)
+        introPending = false
+        intro = false
+        if (focusRef.current !== "home") pickRef.current("home")
+        uT = Math.max(0, Math.min(N - 1, to))
+        announced = -1
+        if (reduce) {
+          u = uT
+          renderOnce()
+        }
+      }
+      const onEnter = () => {
+        introPending = false
+        intro = true
+        uT = WORKROOM
+        announced = -1
+      }
+      window.addEventListener("wheel", onWheel, { passive: true })
+      window.addEventListener("touchstart", onTS, { passive: true })
+      window.addEventListener("touchmove", onTM, { passive: true })
+      window.addEventListener("keydown", onKeyTour)
+      window.addEventListener("workshop:goto", onGoto)
+      window.addEventListener("workshop:enter", onEnter)
       window.addEventListener("pointermove", onMove, { passive: true })
       window.addEventListener("pointerdown", onDown, { passive: true })
 
       const resize = () => {
         renderer.setSize(window.innerWidth, window.innerHeight)
+        composer?.setSize(window.innerWidth, window.innerHeight)
         camera.aspect = window.innerWidth / window.innerHeight
         measure()
+        poseCache.clear()
+        buildPath()
         camera.fov = narrow ? 66 : 50
         camera.updateProjectionMatrix()
         if (reduce) renderOnce()
@@ -961,8 +1210,8 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
       window.addEventListener("resize", resize)
 
       // ---------- loop ----------
-      const camPos = new THREE.Vector3().copy(poseFor(focusRef.current).pos)
-      const camTgt = new THREE.Vector3().copy(poseFor(focusRef.current).tgt)
+      const camPos = new THREE.Vector3().copy(posCurve.getPoint(0))
+      const camTgt = new THREE.Vector3().copy(tgtCurve.getPoint(0))
       const vo = new THREE.Vector2(0, 0)
       let voSet = false
       const look = new THREE.Vector3()
@@ -976,14 +1225,21 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
 
       const place = (dt: number, snap: boolean) => {
         const key = focusRef.current
-        const pose = poseFor(key)
-        tmpPos.copy(pose.pos)
-        tmpTgt.copy(pose.tgt)
-        if (key === "home") {
-          tmpPos.x += Math.sin(t * 0.12) * 2.4
-          tmpTgt.x += Math.sin(t * 0.12 + 1) * 0.9
+        if (snap) u = uT
+        else {
+          const cap = intro ? 0.85 : 3.4
+          const du = uT - u
+          u += THREE.MathUtils.clamp(du * (1 - Math.exp(-dt * 2.6)), -cap * dt, cap * dt)
         }
-        const k = snap ? 1 : 1 - Math.exp(-dt * 3.2)
+        const f = clamp01(dwell(clamp01(u / (N - 1)) * (N - 1)) / (N - 1))
+        posCurve.getPoint(f, tmpPos)
+        tgtCurve.getPoint(f, tmpTgt)
+        if (u < 0.7) {
+          const w = 1 - u / 0.7
+          tmpPos.x += Math.sin(t * 0.15) * 3 * w
+          tmpPos.y += Math.sin(t * 0.11) * 0.6 * w
+        }
+        const k = snap ? 1 : 1 - Math.exp(-dt * 9)
         camPos.lerp(tmpPos, k)
         camTgt.lerp(tmpTgt, k)
         camera.position.set(camPos.x + ndc.x * 0.5, camPos.y + ndc.y * 0.25, camPos.z)
@@ -1008,10 +1264,34 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
 
       const frame1 = (now: number) => {
         raf = requestAnimationFrame(frame1)
-        const dt = Math.min(0.05, (now - last) / 1000)
+        const dt = Math.max(0, Math.min(0.05, (now - last) / 1000))
         last = now
         t += dt
+        if (introPending && now > introAt) {
+          introPending = false
+          intro = true
+          uT = WORKROOM
+        }
+        if (snapAt && now > snapAt) {
+          snapAt = 0
+          const fl = Math.floor(uT)
+          const fr = uT - fl
+          uT = lastDir > 0 ? (fr > 0.12 ? fl + 1 : fl) : fr < 0.88 ? fl : fl + 1
+          uT = Math.max(0, Math.min(N - 1, uT))
+        }
         place(dt, false)
+        if (Math.abs(u - uT) < 0.02 && Number.isInteger(uT) && announced !== uT) {
+          announced = uT
+          if (intro && uT >= WORKROOM) intro = false
+          const wk = WP_KEYS[uT]
+          if (wk && focusRef.current !== wk) pickRef.current(wk)
+          else if (!wk && focusRef.current !== "home") pickRef.current("home")
+        }
+        const ru = Math.round(u * 10)
+        if (ru !== lastTourU) {
+          lastTourU = ru
+          tourRef.current?.(u)
+        }
         if (moved) {
           moved = false
           if (!coarse) setHover(pickAt())
@@ -1021,7 +1301,8 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
           const act = focusRef.current === b.key
           const m = b.s.material as THREE.SpriteMaterial
           b.s.scale.setScalar(0.9 * (hv ? 1.4 : 1) * (0.88 + 0.12 * Math.sin(t * 2.4 + i)))
-          const want = act ? 0 : hv ? 1 : focusRef.current === "home" ? 0.8 : 0.4
+          const sameFloor = (b.s.position.y > -1) === (camPos.y > -1.5)
+          const want = !sameFloor || camPos.z > 24 || u < 0.5 ? 0 : act ? 0 : hv ? 1 : focusRef.current === "home" ? 0.8 : 0.4
           m.opacity += (want - m.opacity) * (1 - Math.exp(-dt * 6))
         })
         scrim += ((focusRef.current === "home" ? 0 : 0.14) - scrim) * (1 - Math.exp(-dt * 3))
@@ -1054,17 +1335,25 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
           screenClock = 0
           drawAll(t)
         }
-        renderer.render(scene, camera)
+        houseApi.update(t, dt)
+        decorApi.update(t, dt)
+        draw()
       }
 
       const renderOnce = () => {
         place(0, true)
         stLights.forEach((l) => (l.intensity = 70))
         drawAll(2)
-        renderer.render(scene, camera)
+        draw()
       }
 
       kickRef.current = () => {
+        const f = focusRef.current
+        if (f !== "home" && wpIndex[f] !== undefined && uT !== wpIndex[f]) {
+          uT = wpIndex[f]
+          introPending = false
+          if (u < 0.5) u = uT
+        }
         if (reduce) renderOnce()
       }
       const start = () => {
@@ -1097,6 +1386,12 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
         stop()
         window.removeEventListener("resize", resize)
         window.removeEventListener("pointermove", onMove)
+        window.removeEventListener("wheel", onWheel)
+        window.removeEventListener("touchstart", onTS)
+        window.removeEventListener("touchmove", onTM)
+        window.removeEventListener("keydown", onKeyTour)
+        window.removeEventListener("workshop:goto", onGoto)
+        window.removeEventListener("workshop:enter", onEnter)
         window.removeEventListener("pointerdown", onDown)
         window.removeEventListener("subit:accent-change", onTheme)
         window.removeEventListener("subit:mood-change", onTheme)
@@ -1114,6 +1409,7 @@ export function WorkshopScene({ focus, onPick }: { focus: string; onPick: (k: st
         tip.remove()
         document.body.style.cursor = ""
         frameTexs.forEach((x) => x.dispose())
+        composer?.dispose()
         renderer.dispose()
         renderer.domElement.remove()
       }

@@ -13,10 +13,10 @@ import { ageYears } from "@/lib/age"
 
 // The whole site is one workshop. `focus` is which part of the room the camera is at ("home" = the wide view);
 // every former section is now a panel that opens beside its station.
-type Focus = "home" | "coding" | "webdesign" | "video" | "graphic" | "about" | "work" | "socials" | "terminal" | "contact"
+type Focus = "home" | "favorites" | "coding" | "webdesign" | "video" | "graphic" | "about" | "work" | "socials" | "terminal" | "contact"
 const SKILLS: Focus[] = ["coding", "webdesign", "video", "graphic"]
 const isFocus = (k: string): k is Focus =>
-  ["home", "coding", "webdesign", "video", "graphic", "about", "work", "socials", "terminal", "contact"].includes(k)
+  ["home", "favorites", "coding", "webdesign", "video", "graphic", "about", "work", "socials", "terminal", "contact"].includes(k)
 // old section anchors still work as deep links
 const LEGACY: Record<string, Focus> = { what: "coding", projects: "work", home: "home" }
 
@@ -161,6 +161,10 @@ html .ws-paper.lp-zone h2 { font-size: clamp(34px, 4vw, 52px) !important; }
 
 export function WorkshopApp() {
   const [focus, setFocus] = useState<Focus>("home")
+  const [tour, setTour] = useState(0)
+  const fly = useCallback((u: number) => {
+    window.dispatchEvent(new CustomEvent("workshop:goto", { detail: u }))
+  }, [])
 
   const go = useCallback((k: string) => {
     const f = isFocus(k) ? k : LEGACY[k] ?? "home"
@@ -192,15 +196,15 @@ export function WorkshopApp() {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <WorkshopScene focus={focus} onPick={go} />
+      <WorkshopScene focus={focus} onPick={go} onTour={setTour} />
       <div className="ws-root">
         <header className="ws-top">
-          <button data-ws-ui className="ws-logo font-wordmark" onClick={() => go("home")} aria-label="Home">
+          <button data-ws-ui className="ws-logo font-wordmark" onClick={() => { go("home"); fly(0) }} aria-label="Home">
             SUBIT
           </button>
           <nav data-ws-ui className="ws-nav" aria-label="Workshop">
             {NAV.map((n) => (
-              <button key={n.k} onClick={() => go(n.k)} aria-current={navActive(n.k) ? "true" : undefined}>
+              <button key={n.k} onClick={() => (n.k === "home" ? (go("home"), fly(0)) : go(n.k))} aria-current={navActive(n.k) ? "true" : undefined}>
                 {n.label}
               </button>
             ))}
@@ -211,7 +215,7 @@ export function WorkshopApp() {
         </header>
 
         <AnimatePresence mode="wait">
-          {focus === "home" && (
+          {focus === "home" && tour < 0.45 && (
             <motion.div key="home" className="ws-home" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.45 }}>
               <span className="ws-chip">
                 <i /> Available for work
@@ -225,8 +229,8 @@ export function WorkshopApp() {
                 build there.
               </p>
               <div className="ws-ctas" data-ws-ui>
-                <button className="ws-btn solid" onClick={() => go("coding")}>
-                  Start at the bench <ArrowUpRight size={16} />
+                <button className="ws-btn solid" onClick={() => window.dispatchEvent(new Event("workshop:enter"))}>
+                  Enter the house <ArrowUpRight size={16} />
                 </button>
                 <button className="ws-btn" onClick={() => go("work")}>
                   See my work
@@ -241,7 +245,7 @@ export function WorkshopApp() {
 
         {focus === "home" && (
           <div className="ws-hint">
-            <i /> Click anything that glows
+            <i /> {tour < 0.45 ? "Scroll to walk in" : "Scroll to explore · click anything that glows"}
           </div>
         )}
         <div className="ws-foot">© 2026 Subit · Barishal, BD</div>
@@ -263,7 +267,7 @@ export function WorkshopApp() {
                 <span className="ws-eyebrow">
                   {SKILLS.includes(focus)
                     ? `What I make · ${SKILLS.indexOf(focus) + 1}/4`
-                    : { about: "About me", work: "Selected work", socials: "Find me online", terminal: "Interactive terminal", contact: "Say hello" }[focus as "about"]}
+                    : { about: "About me", work: "Selected work", favorites: "Living room · TV", socials: "Find me online", terminal: "Interactive terminal", contact: "Say hello" }[focus as "about"]}
                 </span>
                 <button className="ws-close" onClick={() => go("home")} aria-label="Close and go back to the room">
                   <X size={16} />
@@ -272,6 +276,7 @@ export function WorkshopApp() {
               <div className="ws-pbody" data-lenis-prevent>
                 {SKILLS.includes(focus) && <SkillPanel focus={focus} go={go} />}
                 {focus === "about" && <AboutPanel />}
+                {focus === "favorites" && <FavoritesPanel />}
                 {focus === "work" && <WorkPanel />}
                 {focus === "socials" && (
                   <div className="lp-zone ws-paper">
@@ -373,6 +378,27 @@ function AboutPanel() {
           </div>
         ))}
       </div>
+    </>
+  )
+}
+
+function FavoritesPanel() {
+  return (
+    <>
+      <h2 className="ws-title ws-display">My favourites</h2>
+      <p>What&apos;s usually on the TV downstairs: the games I play and the teams I support.</p>
+      <div>
+        {favourites.map((f) => (
+          <div key={f.label} className="ws-fav">
+            <f.icon size={18} />
+            <em>{f.label}</em>
+            <span>{f.value}</span>
+          </div>
+        ))}
+      </div>
+      <button className="ws-link" onClick={() => window.dispatchEvent(new Event("workshop:enter"))}>
+        Go upstairs to the workroom <ArrowUpRight size={15} />
+      </button>
     </>
   )
 }
