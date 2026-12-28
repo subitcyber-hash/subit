@@ -11,6 +11,7 @@ import "@fontsource-variable/instrument-sans"
 import "./mp.css"
 import { ageYears } from "@/lib/age"
 import { DotGrid } from "./dot-grid"
+import Threads from "./reactbits/Threads"
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
@@ -89,11 +90,15 @@ export function Home() {
   const root = useRef<HTMLDivElement>(null)
   const lenisRef = useRef<Lenis | null>(null)
   const [age, setAge] = useState(18)
+  const [reduceMotion, setReduceMotion] = useState(false)
   const [copied, setCopied] = useState(false)
   const [form, setForm] = useState({ name: "", email: "", message: "" })
   const [status, setStatus] = useState<{ kind: "idle" | "sending" | "ok" | "err"; text: string }>({ kind: "idle", text: "" })
 
-  useEffect(() => setAge(ageYears()), [])
+  useEffect(() => {
+    setAge(ageYears())
+    setReduceMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+  }, [])
 
   // Lenis drives the scroll; ScrollTrigger reads from it (one rAF driver, as the Lenis docs recommend).
   useEffect(() => {
@@ -238,7 +243,20 @@ export function Home() {
 
       <main id="top">
         <section className="mp-hero">
-          <div className="mp-wrap" style={{ width: "100%" }}>
+          <div className="mp-threads" aria-hidden>
+            <Threads
+              color={[0.1, 0.07, 0.25]}
+              accentColor={[0.95, 0.27, 0.12]}
+              amplitude={1.3}
+              distance={0.3}
+              lineCount={70}
+              opacity={0.5}
+              brightness={1}
+              enableMouseInteraction
+              paused={reduceMotion}
+            />
+          </div>
+          <div className="mp-wrap mp-hero-in" style={{ width: "100%" }}>
             <h1 className="mp-h1">
               <span className="mp-line"><span>Web developer</span></span>
               <span className="mp-line"><span>and designer</span></span>

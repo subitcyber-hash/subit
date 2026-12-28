@@ -46,6 +46,8 @@
 
 /* hero */
 .mp-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 140px 0 clamp(28px, 6vh, 64px); position: relative; }
+.mp-threads { position: absolute; inset: 0; z-index: 0; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent); }
+.mp-hero-in { position: relative; z-index: 1; }
 .mp-h1 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 9vw, 124px); line-height: 1.04; letter-spacing: -.025em; position: relative; }
 .mp-line { display: block; overflow: hidden; padding-bottom: .18em; margin-bottom: -.18em; }
 .mp-line > span { display: block; will-change: transform; }
