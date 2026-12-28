@@ -23,6 +23,7 @@
   position: relative;
   isolation: isolate;
 }
+.mp-aurora { position: fixed; inset: 0; z-index: -2; pointer-events: none; }
 .mp-dots { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 .mp *, .mp *::before, .mp *::after { box-sizing: border-box; }
 .mp ::selection { background: var(--accent); color: #07110E; }

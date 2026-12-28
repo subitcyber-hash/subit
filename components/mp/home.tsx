@@ -10,8 +10,7 @@ import "@fontsource-variable/syne"
 import "@fontsource-variable/instrument-sans"
 import "./mp.css"
 import { ageYears } from "@/lib/age"
-import { DotGrid } from "./dot-grid"
-import Ferrofluid from "./reactbits/Ferrofluid"
+import Aurora from "./reactbits/Aurora"
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
@@ -224,7 +223,9 @@ export function Home() {
         <style>{`.mp-pre .mp-line > span, .mp-pre .mp-in { visibility: visible !important; }`}</style>
       </noscript>
       <style>{`html, body { background: #07110E; }`}</style>
-      <DotGrid />
+      <div className="mp-aurora" aria-hidden>
+        <Aurora colorStops={["#10251D", "#A3C9A8", "#1C382C"]} amplitude={0.9} blend={0.6} speed={0.5} height={0.5} glow={0.5} opacity={0.42} mouseInteraction={false} paused={reduceMotion} />
+      </div>
       <div className="mp-progress" aria-hidden />
 
       <header className="mp-nav">
@@ -243,13 +244,6 @@ export function Home() {
 
       <main id="top">
         <section className="mp-hero">
-          <div className="mp-threads" aria-hidden>
-            <Ferrofluid
-              colors={["#10251D", "#A3C9A8", "#78A985"]}
-              opacity={1}
-              paused={reduceMotion}
-            />
-          </div>
           <div className="mp-wrap mp-hero-in" style={{ width: "100%" }}>
             <h1 className="mp-h1">
               <span className="mp-line"><span>Web developer</span></span>
