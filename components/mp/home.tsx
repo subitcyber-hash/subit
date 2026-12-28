@@ -223,7 +223,7 @@ export function Home() {
       <noscript>
         <style>{`.mp-pre .mp-line > span, .mp-pre .mp-in { visibility: visible !important; }`}</style>
       </noscript>
-      <style>{`html, body { background: #ece8ff; }`}</style>
+      <style>{`html, body { background: #07110E; }`}</style>
       <DotGrid />
       <div className="mp-progress" aria-hidden />
 
@@ -245,8 +245,7 @@ export function Home() {
         <section className="mp-hero">
           <div className="mp-threads" aria-hidden>
             <Ferrofluid
-              lightMode
-              colors={["#1a1240", "#f2461f", "#6b5cff"]}
+              colors={["#10251D", "#A3C9A8", "#78A985"]}
               opacity={1}
               paused={reduceMotion}
             />
@@ -324,7 +323,7 @@ export function Home() {
                     )}
                   </div>
                 </div>
-                <div className="mp-dim" aria-hidden style={{ position: "absolute", inset: 0, background: "#0a0620", opacity: 0, pointerEvents: "none", borderRadius: "28px 28px 0 0" }} />
+                <div className="mp-dim" aria-hidden style={{ position: "absolute", inset: 0, background: "#07110E", opacity: 0, pointerEvents: "none", borderRadius: "28px 28px 0 0" }} />
               </article>
             ))}
           </div>
