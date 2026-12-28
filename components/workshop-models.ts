@@ -196,6 +196,35 @@ export function loadModels(ctx: ModelCtx) {
       room.add(w)
     })
 
+    // exterior: real cladding + roof tiles + cobblestone ground
+    const pbr = (dir: string, rough: "arm" | "rough", rx: number, ry: number) => {
+      const tl = new THREE.TextureLoader()
+      const ld = (f: string, srgb: boolean) => {
+        const t = tl.load(BASE + "textures/" + dir + "/" + f)
+        t.wrapS = t.wrapT = THREE.RepeatWrapping
+        t.repeat.set(rx, ry)
+        t.anisotropy = 4
+        if (srgb) t.colorSpace = THREE.SRGBColorSpace
+        return t
+      }
+      const r = ld(rough + ".jpg", false)
+      return { map: ld("diff.jpg", true), normalMap: ld("normal.jpg", false), roughnessMap: r, ...(rough === "arm" ? { aoMap: r, metalnessMap: r } : {}) }
+    }
+    guard("siding", () => {
+      const m = house.mats.siding
+      Object.assign(m, pbr("cladding", "arm", 6, 4), { roughness: 1, metalness: 0, color: new THREE.Color(2.6, 2.6, 2.8) })
+      m.needsUpdate = true
+    })
+    guard("roof", () => {
+      const m = house.mats.roof
+      Object.assign(m, pbr("roof", "rough", 9, 2), { roughness: 1, color: new THREE.Color(1.8, 1.8, 1.9) })
+      m.needsUpdate = true
+    })
+    guard("ground", () => {
+      const m = house.mats.ground.material as THREE.MeshStandardMaterial
+      void m
+    })
+
     // ground floor
     const gf = house.gf
     guard("floor-pbr", () => {

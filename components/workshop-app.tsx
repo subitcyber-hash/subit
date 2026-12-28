@@ -88,10 +88,10 @@ html.ws-lock, html.ws-lock body { overflow: hidden; height: 100%; overscroll-beh
 }
 
 /* home overlay */
-.ws-home { position: absolute; left: clamp(18px, 6vw, 90px); top: 53%; transform: translateY(-50%); max-width: min(620px, 88vw); }
+.ws-home { position: absolute; left: clamp(18px, 6vw, 90px); top: 50%; transform: translateY(-50%); max-width: min(620px, 88vw); }
 .ws-chip { display: inline-flex; align-items: center; gap: 9px; border: 1px solid rgba(255,255,255,.22); background: rgba(10,7,4,.55); backdrop-filter: blur(10px); border-radius: 999px; padding: 8px 14px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
 .ws-chip i { width: 7px; height: 7px; border-radius: 50%; background: #3ddc97; box-shadow: 0 0 10px #3ddc97; }
-.ws-name { font-size: clamp(72px, 11vw, 168px); line-height: .9; margin: 10px 0 0 -4px; text-shadow: 0 6px 40px rgba(0,0,0,.55); }
+.ws-name { font-size: clamp(64px, min(11vw, 19vh), 168px); line-height: .9; margin: 10px 0 0 -4px; text-shadow: 0 6px 40px rgba(0,0,0,.55); }
 .ws-sub { font-size: clamp(20px, 2.2vw, 32px); margin: 4px 0 10px; text-shadow: 0 2px 20px rgba(0,0,0,.6); }
 .ws-sub span { color: var(--site-accent); }
 .ws-lede { font-size: clamp(15px, 1.25vw, 18px); line-height: 1.6; max-width: 460px; color: rgba(255,255,255,.88); text-shadow: 0 2px 16px rgba(0,0,0,.7); margin: 0 0 18px; }
@@ -265,7 +265,7 @@ export function WorkshopApp() {
             <i /> {tour < 0.45 ? "Scroll to walk in" : "Scroll to explore · click anything that glows"}
           </div>
         )}
-        <div className="ws-foot">© 2026 Subit · Barishal, BD · <a href="/models/CREDITS.md" target="_blank" rel="noopener" style={{ textDecoration: "underline", pointerEvents: "auto" }}>3D credits</a></div>
+        <div className="ws-foot" style={{ display: focus === "home" && tour < 0.45 ? "none" : undefined }}>© 2026 Subit · Barishal, BD · <a href="/models/CREDITS.md" target="_blank" rel="noopener" style={{ textDecoration: "underline", pointerEvents: "auto" }}>3D credits</a></div>
 
         <AnimatePresence mode="wait">
           {focus !== "home" && (

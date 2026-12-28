@@ -26,6 +26,7 @@ export type HouseApi = {
   lights: { gf: THREE.PointLight; tv: THREE.PointLight; kitchen: THREE.PointLight; porch: THREE.PointLight; moon: THREE.DirectionalLight }
   setDay: (day: boolean) => void
   sky: THREE.Object3D[]
+  mats: { siding: THREE.MeshStandardMaterial; roof: THREE.MeshStandardMaterial; ground: THREE.Mesh }
   gf: THREE.Group
   tvG: THREE.Group
   tvScreen: THREE.Mesh
@@ -338,10 +339,20 @@ export function buildHouse(env: HouseEnv): HouseApi {
   const city = new THREE.Points(cg, new THREE.PointsMaterial({ size: 2.4, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.9, fog: false, depthWrite: false }))
   scene.add(city)
   sky.push(city)
-  const hills = new THREE.Mesh(new THREE.PlaneGeometry(300, 18), new THREE.MeshBasicMaterial({ color: 0x050810, fog: false }))
-  hills.position.set(0, -6, -118)
+  const ridge = new THREE.Shape()
+  ridge.moveTo(-420, -30)
+  for (let i = 0; i <= 80; i++) {
+    const x = -420 + (i / 80) * 840
+    ridge.lineTo(x, -6 + Math.sin(i * 0.37) * 3 + Math.sin(i * 0.11 + 1) * 6 + rnd(i + 40) * 2.5)
+  }
+  ridge.lineTo(420, -30)
+  const hills = new THREE.Mesh(new THREE.ShapeGeometry(ridge), new THREE.MeshBasicMaterial({ color: 0x070b1a, fog: false }))
+  hills.position.set(0, 0, -140)
   scene.add(hills)
   sky.push(hills)
+  const fillLight = new THREE.DirectionalLight(0x8aa4e8, 0.45)
+  fillLight.position.set(-20, 14, 60)
+  scene.add(fillLight)
 
   const moonLight = new THREE.DirectionalLight(0x9db4ff, 0.7)
   moonLight.position.set(-40, 50, 40)
@@ -578,6 +589,7 @@ export function buildHouse(env: HouseEnv): HouseApi {
       moonLight.intensity = day ? 1.2 : 0.7
     },
     sky,
+    mats: { siding: sidingMat, roof: roofMat, ground },
     gf,
     tvG,
     tvScreen,
