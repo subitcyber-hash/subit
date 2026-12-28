@@ -11,7 +11,7 @@ import "@fontsource-variable/instrument-sans"
 import "./mp.css"
 import { ageYears } from "@/lib/age"
 import { DotGrid } from "./dot-grid"
-import Threads from "./reactbits/Threads"
+import Ferrofluid from "./reactbits/Ferrofluid"
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
@@ -244,15 +244,10 @@ export function Home() {
       <main id="top">
         <section className="mp-hero">
           <div className="mp-threads" aria-hidden>
-            <Threads
-              color={[0.1, 0.07, 0.25]}
-              accentColor={[0.95, 0.27, 0.12]}
-              amplitude={1.3}
-              distance={0.3}
-              lineCount={70}
-              opacity={0.5}
-              brightness={1}
-              enableMouseInteraction
+            <Ferrofluid
+              lightMode
+              colors={["#1a1240", "#f2461f", "#6b5cff"]}
+              opacity={1}
               paused={reduceMotion}
             />
           </div>
