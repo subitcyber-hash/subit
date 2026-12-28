@@ -162,6 +162,18 @@ export function Home() {
         })
       })
 
+      // phones: each project card rises and settles as it arrives, its text staggers in and the browser frame slides up
+      mm.add("(max-width: 860px) and (prefers-reduced-motion: no-preference)", () => {
+        gsap.utils.toArray<HTMLElement>(".mp-panel").forEach((panel) => {
+          const pin = panel.querySelector(".mp-pin")
+          const frame = panel.querySelector(".mp-frame")
+          const copy = panel.querySelectorAll(".mp-pin h3, .mp-p-kind, .mp-p-desc, .mp-p-meta, .mp-p-link")
+          gsap.fromTo(pin, { scale: 0.9, y: 70, opacity: 0.2 }, { scale: 1, y: 0, opacity: 1, ease: "none", scrollTrigger: { trigger: panel, start: "top 100%", end: "top 55%", scrub: true } })
+          gsap.fromTo(copy, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.08, ease: "power3.out", scrollTrigger: { trigger: panel, start: "top 72%", once: true } })
+          if (frame) gsap.fromTo(frame, { y: 60, rotate: 2.5, opacity: 0 }, { y: 0, rotate: 0, opacity: 1, duration: 1, ease: "power3.out", scrollTrigger: { trigger: frame, start: "top 90%", once: true } })
+        })
+      })
+
       mm.add("(prefers-reduced-motion: reduce)", () => {
         el.classList.remove("mp-pre")
       })
