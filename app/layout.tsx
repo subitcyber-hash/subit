@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono, Bricolage_Grotesque } from 'next/font/google'
+import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import { ageYears, ageArticle } from '@/lib/age'
@@ -10,9 +10,6 @@ const geist = Geist({
   subsets: ["latin"],
   variable: "--font-geist-sans"
 });
-
-// Display face for the new home page: a bold grotesque with a little character at large sizes.
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap" })
 
 const geistMono = Geist_Mono({ 
   subsets: ["latin"],
@@ -100,7 +97,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#edeff2',
+  themeColor: '#ece8ff',
   width: 'device-width',
   initialScale: 1,
 }
@@ -111,7 +108,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${bricolage.variable} bg-background`} suppressHydrationWarning>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} bg-background`} suppressHydrationWarning>
       <head>
         <link rel="preload" as="image" href="/profile.jpg" fetchPriority="high" />
         <script dangerouslySetInnerHTML={{ __html: ACCENT_INIT_SCRIPT + MOOD_INIT_SCRIPT }} />

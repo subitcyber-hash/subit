@@ -57,7 +57,7 @@ export function DotGrid() {
           }
           const r = R + wave * 0.35 + k * 2.6
           const a = 0.2 + wave * 0.05 + k * 0.7
-          ctx.fillStyle = k > 0.02 ? `rgba(36,50,255,${Math.min(a, 0.95)})` : `rgba(14,17,22,${a * 0.6})`
+          ctx.fillStyle = k > 0.02 ? `rgba(242,70,31,${Math.min(a, 0.95)})` : `rgba(26,18,64,${a * 0.6})`
           ctx.beginPath()
           ctx.arc(x, y, Math.max(r, 0.6), 0, Math.PI * 2)
           ctx.fill()

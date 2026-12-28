@@ -6,6 +6,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { useGSAP } from "@gsap/react"
 import Lenis from "lenis"
 import "lenis/dist/lenis.css"
+import "@fontsource-variable/syne"
+import "@fontsource-variable/instrument-sans"
 import "./mp.css"
 import { ageYears } from "@/lib/age"
 import { DotGrid } from "./dot-grid"
@@ -216,7 +218,7 @@ export function Home() {
       <noscript>
         <style>{`.mp-pre .mp-line > span, .mp-pre .mp-in { visibility: visible !important; }`}</style>
       </noscript>
-      <style>{`html, body { background: #edeff2; }`}</style>
+      <style>{`html, body { background: #ece8ff; }`}</style>
       <DotGrid />
       <div className="mp-progress" aria-hidden />
 
@@ -309,7 +311,7 @@ export function Home() {
                     )}
                   </div>
                 </div>
-                <div className="mp-dim" aria-hidden style={{ position: "absolute", inset: 0, background: "#000", opacity: 0, pointerEvents: "none", borderRadius: "28px 28px 0 0" }} />
+                <div className="mp-dim" aria-hidden style={{ position: "absolute", inset: 0, background: "#0a0620", opacity: 0, pointerEvents: "none", borderRadius: "28px 28px 0 0" }} />
               </article>
             ))}
           </div>
