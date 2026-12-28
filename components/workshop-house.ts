@@ -26,6 +26,10 @@ export type HouseApi = {
   lights: { gf: THREE.PointLight; tv: THREE.PointLight; kitchen: THREE.PointLight; porch: THREE.PointLight; moon: THREE.DirectionalLight }
   setDay: (day: boolean) => void
   sky: THREE.Object3D[]
+  gf: THREE.Group
+  tvG: THREE.Group
+  tvScreen: THREE.Mesh
+  proc: { sofa: THREE.Group; kitchen: THREE.Group; tv: THREE.Group; bookshelf: THREE.Group }
 }
 
 export function buildHouse(env: HouseEnv): HouseApi {
@@ -352,6 +356,7 @@ export function buildHouse(env: HouseEnv): HouseApi {
   floorGF.rotation.x = -Math.PI / 2
   floorGF.position.set(0, 0.01, 5)
   floorGF.receiveShadow = true
+  floorGF.name = "floorGF"
   gf.add(floorGF)
   // kitchen tile
   const tile = canvasTex(256, 256, (g, w, h) => {
@@ -379,10 +384,12 @@ export function buildHouse(env: HouseEnv): HouseApi {
   tvG.userData.focus = "favorites"
   tvG.position.set(3, 0, -6.4)
   gf.add(tvG)
-  box(tvG, 7.4, 1.5, 1.3, M(0x3a2a1d, 0.6), 0, 0.75, 0.2)
-  box(tvG, 6.9, 0.08, 1.2, M(0x20150d, 0.6), 0, 1.55, 0.2)
-  box(tvG, 0.2, 0.7, 0.2, M(0x111111, 0.4), 0, 1.9, 0.1)
-  box(tvG, 6.0, 3.5, 0.22, M(0x0b0b0d, 0.35, 0.3), 0, 3.85, 0.1)
+  const tvProc = new THREE.Group()
+  tvG.add(tvProc)
+  box(tvProc, 7.4, 1.5, 1.3, M(0x3a2a1d, 0.6), 0, 0.75, 0.2)
+  box(tvProc, 6.9, 0.08, 1.2, M(0x20150d, 0.6), 0, 1.55, 0.2)
+  box(tvProc, 0.2, 0.7, 0.2, M(0x111111, 0.4), 0, 1.9, 0.1)
+  box(tvProc, 6.0, 3.5, 0.22, M(0x0b0b0d, 0.35, 0.3), 0, 3.85, 0.1)
   const slides = [
     { t: "CALL OF DUTY", s: "Favourite game", a: "#1c2b1c", b: "#3f5a2e" },
     { t: "MINECRAFT", s: "Favourite game", a: "#2d5a2a", b: "#6aa84f" },
@@ -480,27 +487,29 @@ export function buildHouse(env: HouseEnv): HouseApi {
   cyl(gf, 0.05, 0.05, 5.6, M(0x151515, 0.5), 9.2, 2.9, -5.4, 6)
   cyl(gf, 0.4, 0.7, 0.9, M(0xf2dcb0, 0.8, 0, 0xffd89a, 1.6), 9.2, 5.9, -5.4, 14)
   // kitchen
+  const kit = new THREE.Group()
+  gf.add(kit)
   const cab = M(0xe6e0d2, 0.55)
-  box(gf, 8.2, 3.0, 1.7, cab, -9.5, 1.5, -6.0)
-  box(gf, 8.4, 0.16, 1.9, M(0x2a2a2e, 0.35, 0.2), -9.5, 3.05, -6.0)
-  box(gf, 1.6, 0.06, 1.1, M(0x1a1a1a, 0.4), -7.8, 3.15, -6.0)
-  for (let i = 0; i < 4; i++) cyl(gf, 0.22, 0.22, 0.04, M(0x333333, 0.3, 0.5), -8.2 + (i % 2) * 0.8 - 0.0, 3.19, -6.3 + Math.floor(i / 2) * 0.55, 14)
-  box(gf, 1.5, 0.05, 1.0, M(0xbfc3c9, 0.25, 0.9), -11.2, 3.15, -6.0)
-  box(gf, 8.2, 2.6, 1.0, cab, -9.5, 6.6, -6.4)
-  for (let i = 0; i < 4; i++) box(gf, 0.05, 2.4, 0.05, M(0x9aa0a8, 0.4, 0.8), -13 + i * 2.05, 6.6, -5.88)
-  const fridge = box(gf, 2.3, 6.6, 2.1, M(0xcfd3d8, 0.35, 0.5), -14.6, 3.3, -5.7)
+  box(kit, 8.2, 3.0, 1.7, cab, -9.5, 1.5, -6.0)
+  box(kit, 8.4, 0.16, 1.9, M(0x2a2a2e, 0.35, 0.2), -9.5, 3.05, -6.0)
+  box(kit, 1.6, 0.06, 1.1, M(0x1a1a1a, 0.4), -7.8, 3.15, -6.0)
+  for (let i = 0; i < 4; i++) cyl(kit, 0.22, 0.22, 0.04, M(0x333333, 0.3, 0.5), -8.2 + (i % 2) * 0.8 - 0.0, 3.19, -6.3 + Math.floor(i / 2) * 0.55, 14)
+  box(kit, 1.5, 0.05, 1.0, M(0xbfc3c9, 0.25, 0.9), -11.2, 3.15, -6.0)
+  box(kit, 8.2, 2.6, 1.0, cab, -9.5, 6.6, -6.4)
+  for (let i = 0; i < 4; i++) box(kit, 0.05, 2.4, 0.05, M(0x9aa0a8, 0.4, 0.8), -13 + i * 2.05, 6.6, -5.88)
+  const fridge = box(kit, 2.3, 6.6, 2.1, M(0xcfd3d8, 0.35, 0.5), -14.6, 3.3, -5.7)
   void fridge
-  box(gf, 0.08, 2.4, 0.12, M(0x8a8f96, 0.4, 0.8), -13.4, 4.2, -4.6)
+  box(kit, 0.08, 2.4, 0.12, M(0x8a8f96, 0.4, 0.8), -13.4, 4.2, -4.6)
   // table + stools
-  cyl(gf, 1.6, 1.6, 0.18, M(0x8a6240, 0.55), -10.5, 2.6, 3.5, 24)
-  cyl(gf, 0.12, 0.12, 2.5, M(0x2a1d14, 0.7), -10.5, 1.3, 3.5, 8)
+  cyl(kit, 1.6, 1.6, 0.18, M(0x8a6240, 0.55), -10.5, 2.6, 3.5, 24)
+  cyl(kit, 0.12, 0.12, 2.5, M(0x2a1d14, 0.7), -10.5, 1.3, 3.5, 8)
   for (const a of [0.4, 2.0, 3.6, 5.2]) {
     const sx = -10.5 + Math.cos(a) * 2.3
     const sz = 3.5 + Math.sin(a) * 2.3
-    cyl(gf, 0.5, 0.5, 0.15, M(0x9b2f2f, 0.7), sx, 1.7, sz, 14)
-    cyl(gf, 0.06, 0.06, 1.7, M(0x1a1a1a, 0.5), sx, 0.85, sz, 6)
+    cyl(kit, 0.5, 0.5, 0.15, M(0x9b2f2f, 0.7), sx, 1.7, sz, 14)
+    cyl(kit, 0.06, 0.06, 1.7, M(0x1a1a1a, 0.5), sx, 0.85, sz, 6)
   }
-  cyl(gf, 0.3, 0.3, 0.5, M(0xe8c15a, 0.6), -10.5, 2.95, 3.5, 12) // fruit bowl-ish
+  cyl(kit, 0.3, 0.3, 0.5, M(0xe8c15a, 0.6), -10.5, 2.95, 3.5, 12) // fruit bowl-ish
   // ground-floor window (night)
   const nightWin = canvasTex(256, 256, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h)
@@ -569,6 +578,10 @@ export function buildHouse(env: HouseEnv): HouseApi {
       moonLight.intensity = day ? 1.2 : 0.7
     },
     sky,
+    gf,
+    tvG,
+    tvScreen,
+    proc: { sofa, kitchen: kit, tv: tvProc, bookshelf: shelfG },
   }
 }
 
@@ -576,7 +589,7 @@ export function buildHouse(env: HouseEnv): HouseApi {
 // Workroom decor and desk props
 // ---------------------------------------------------------------------------------------------------------------
 export type DecorEnv = HouseEnv & { stations: THREE.Group[]; leds: Mat[] }
-export type DecorApi = { update: (t: number, dt: number) => void; fan: THREE.PointLight }
+export type DecorApi = { update: (t: number, dt: number) => void; fan: THREE.PointLight; proc: { plant: THREE.Group; sofa: THREE.Group; trophies: THREE.Group; ring: THREE.Group } }
 
 export function buildDecor(env: DecorEnv): DecorApi {
   const { scene, room, M, box, cyl, add, canvasTex, rnd, palette, glowTex, coarse, stations, leds, track } = env
@@ -961,5 +974,5 @@ export function buildDecor(env: DecorEnv): DecorApi {
     blades.rotation.y = t * 2.2
   })
   void scene
-  return { update: (t, dt) => ups.forEach((u) => u(t, dt)), fan: fanLight }
+  return { update: (t, dt) => ups.forEach((u) => u(t, dt)), fan: fanLight, proc: { plant, sofa, trophies: ts, ring } }
 }

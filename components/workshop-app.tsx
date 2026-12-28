@@ -100,6 +100,9 @@ html.ws-lock, html.ws-lock body { overflow: hidden; height: 100%; overscroll-beh
 .ws-btn:hover { transform: translateY(-2px); }
 .ws-btn.solid { background: #f4efe6; color: #0b0b0b; border-color: #f4efe6; }
 .ws-hint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.7); display: flex; align-items: center; gap: 10px; white-space: nowrap; text-shadow: 0 2px 12px rgba(0,0,0,.8); }
+.ws-load { position: absolute; left: 50%; top: 72px; transform: translateX(-50%); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.8); display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 99px; background: rgba(8,10,18,.55); backdrop-filter: blur(8px); pointer-events: none; z-index: 5; }
+.ws-load b { display: block; width: 90px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.18); overflow: hidden; }
+.ws-load b::after { content: ''; display: block; height: 100%; width: var(--p, 0%); background: var(--site-accent); transition: width .25s; }
 .ws-hint i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--site-accent); box-shadow: 0 0 12px var(--site-accent); animation: wsPulse 1.6s ease-in-out infinite; }
 @keyframes wsPulse { 50% { transform: scale(1.5); opacity: .5; } }
 .ws-foot { position: absolute; left: clamp(14px, 3vw, 36px); bottom: 22px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.5); }
@@ -162,6 +165,15 @@ html .ws-paper.lp-zone h2 { font-size: clamp(34px, 4vw, 52px) !important; }
 export function WorkshopApp() {
   const [focus, setFocus] = useState<Focus>("home")
   const [tour, setTour] = useState(0)
+  const [mload, setMload] = useState(0)
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent).detail as { progress: number; done: boolean }
+      setMload(d.done ? 1 : d.progress)
+    }
+    window.addEventListener("workshop:models", on)
+    return () => window.removeEventListener("workshop:models", on)
+  }, [])
   const fly = useCallback((u: number) => {
     window.dispatchEvent(new CustomEvent("workshop:goto", { detail: u }))
   }, [])
@@ -243,12 +255,17 @@ export function WorkshopApp() {
           )}
         </AnimatePresence>
 
+        {mload > 0 && mload < 1 && (
+          <div className="ws-load" style={{ ["--p" as string]: Math.round(mload * 100) + "%" }}>
+            Building the house <b />
+          </div>
+        )}
         {focus === "home" && (
           <div className="ws-hint">
             <i /> {tour < 0.45 ? "Scroll to walk in" : "Scroll to explore · click anything that glows"}
           </div>
         )}
-        <div className="ws-foot">© 2026 Subit · Barishal, BD</div>
+        <div className="ws-foot">© 2026 Subit · Barishal, BD · <a href="/models/CREDITS.md" target="_blank" rel="noopener" style={{ textDecoration: "underline", pointerEvents: "auto" }}>3D credits</a></div>
 
         <AnimatePresence mode="wait">
           {focus !== "home" && (

@@ -7,6 +7,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js"
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js"
 import { buildHouse, buildDecor, type HouseApi, type DecorApi } from "@/components/workshop-house"
+import { loadModels } from "@/components/workshop-models"
 
 // Full-site 3D background: Subit's workshop. One warm room with a station for everything he makes —
 // coding bench, web-design desk, video-editing desk, graphic-design drafting table — plus a pegboard of tools,
@@ -548,9 +549,12 @@ export function WorkshopScene({ focus, onPick, onTour }: { focus: string; onPick
       const chairMat = M(0x2b2b30, 0.7)
 
       const desk = (g: THREE.Group, w = 4.6) => {
-        box(g, w, 0.2, 2.2, deskTop, 0, 2.4, 0)
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(g, 0.18, 2.3, 0.18, deskLeg, sx * (w / 2 - 0.15), 1.15, sz * 0.95)
-        box(g, w - 0.3, 1.1, 0.08, deskLeg, 0, 1.6, -0.98)
+        const d = new THREE.Group()
+        g.add(d)
+        g.userData.procDesk = d
+        box(d, w, 0.2, 2.2, deskTop, 0, 2.4, 0)
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(d, 0.18, 2.3, 0.18, deskLeg, sx * (w / 2 - 0.15), 1.15, sz * 0.95)
+        box(d, w - 0.3, 1.1, 0.08, deskLeg, 0, 1.6, -0.98)
       }
       const chair = (g: THREE.Group) => {
         const c = new THREE.Group()
@@ -558,6 +562,7 @@ export function WorkshopScene({ focus, onPick, onTour }: { focus: string; onPick
         c.rotation.y = -0.55
         c.scale.setScalar(0.88)
         g.add(c)
+        g.userData.procChair = c
         const red = M(0xc0262b, 0.55)
         for (let i = 0; i < 5; i++) {
           const a = (i / 5) * 6.28
@@ -588,8 +593,12 @@ export function WorkshopScene({ focus, onPick, onTour }: { focus: string; onPick
         add(m, new THREE.PlaneGeometry(w, h), screenMat(tex), 0, 0.9 + h / 2, 0.07)
       }
       const keyboard = (g: THREE.Group, x = 0) => {
-        box(g, 1.8, 0.07, 0.62, M(0x25272c, 0.5), x, 2.54, 0.55)
-        box(g, 0.28, 0.06, 0.42, M(0x25272c, 0.5), x + 1.35, 2.54, 0.55)
+        const k = new THREE.Group()
+        g.add(k)
+        g.userData.procKb = k
+        g.userData.kbX = x
+        box(k, 1.8, 0.07, 0.62, M(0x25272c, 0.5), x, 2.54, 0.55)
+        box(k, 0.28, 0.06, 0.42, M(0x25272c, 0.5), x + 1.35, 2.54, 0.55)
       }
       const mug = (g: THREE.Group, x: number, z: number, col: number) => {
         const m = cyl(g, 0.17, 0.15, 0.36, M(col, 0.5), x, 2.68, z, 14)
@@ -915,6 +924,25 @@ export function WorkshopScene({ focus, onPick, onTour }: { focus: string; onPick
         window.setTimeout(bake, 1500)
         window.setTimeout(bake, 4500)
       }
+      let models: ReturnType<typeof loadModels> | null = null
+      models = loadModels({
+        renderer,
+        scene,
+        room,
+        stations,
+        house: houseApi,
+        decor: decorApi,
+        coarse,
+        shadows: useShadows,
+        onDone: () => {
+          models?.setDay(day)
+          if (useShadows) {
+            renderer.shadowMap.needsUpdate = true
+            window.setTimeout(() => (renderer.shadowMap.needsUpdate = true), 800)
+          }
+          if (reduce) renderOnce()
+        },
+      })
       let composer: EffectComposer | null = null
       if (!coarse && !reduce) {
         const rt = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, { type: THREE.HalfFloatType, samples: 4 })
@@ -1065,6 +1093,7 @@ export function WorkshopScene({ focus, onPick, onTour }: { focus: string; onPick
         renderer.toneMappingExposure = day ? 1.4 : 1.15
         const bg = day ? 0x2a3a5c : 0x070b18
         houseApi?.setDay(day)
+        models?.setDay(day)
         houseApi?.sky.forEach((o) => (o.visible = !day || o.type !== "Points"))
         renderer.setClearColor(bg)
         ;(scene.fog as THREE.Fog).color.set(bg)
@@ -1410,6 +1439,7 @@ export function WorkshopScene({ focus, onPick, onTour }: { focus: string; onPick
         document.body.style.cursor = ""
         frameTexs.forEach((x) => x.dispose())
         composer?.dispose()
+        models?.dispose()
         renderer.dispose()
         renderer.domElement.remove()
       }
