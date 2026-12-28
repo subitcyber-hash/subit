@@ -222,9 +222,9 @@ export function Home() {
       <noscript>
         <style>{`.mp-pre .mp-line > span, .mp-pre .mp-in { visibility: visible !important; }`}</style>
       </noscript>
-      <style>{`html, body { background: #07110E; }`}</style>
+      <style>{`html, body { background: #0A0E1A; }`}</style>
       <div className="mp-aurora" aria-hidden>
-        <Aurora colorStops={["#10251D", "#A3C9A8", "#1C382C"]} amplitude={0.9} blend={0.6} speed={0.5} height={0.5} glow={0.5} opacity={0.42} mouseInteraction={false} paused={reduceMotion} />
+        <Aurora colorStops={["#18223A", "#6F86C9", "#202C4A"]} amplitude={0.9} blend={0.6} speed={0.5} height={0.5} glow={0.5} opacity={0.42} mouseInteraction={false} paused={reduceMotion} />
       </div>
       <div className="mp-progress" aria-hidden />
 
@@ -317,7 +317,7 @@ export function Home() {
                     )}
                   </div>
                 </div>
-                <div className="mp-dim" aria-hidden style={{ position: "absolute", inset: 0, background: "#07110E", opacity: 0, pointerEvents: "none", borderRadius: "28px 28px 0 0" }} />
+                <div className="mp-dim" aria-hidden style={{ position: "absolute", inset: 0, background: "#0A0E1A", opacity: 0, pointerEvents: "none", borderRadius: "28px 28px 0 0" }} />
               </article>
             ))}
           </div>
