@@ -8,6 +8,7 @@ import Lenis from "lenis"
 import "lenis/dist/lenis.css"
 import "./mp.css"
 import { ageYears } from "@/lib/age"
+import { DotGrid } from "./dot-grid"
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
@@ -216,6 +217,7 @@ export function Home() {
         <style>{`.mp-pre .mp-line > span, .mp-pre .mp-in { visibility: visible !important; }`}</style>
       </noscript>
       <style>{`html, body { background: #edeff2; }`}</style>
+      <DotGrid />
       <div className="mp-progress" aria-hidden />
 
       <header className="mp-nav">
