@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
+import { SplitText } from "gsap/SplitText"
 import { useGSAP } from "@gsap/react"
 import Lenis from "lenis"
 import "lenis/dist/lenis.css"
@@ -12,7 +13,7 @@ import "./mp.css"
 import { ageYears } from "@/lib/age"
 import Aurora from "./reactbits/Aurora"
 
-gsap.registerPlugin(ScrollTrigger, useGSAP)
+gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP)
 
 const EMAIL = "subitfuego@subit.site"
 
@@ -146,6 +147,26 @@ export function Home() {
         gsap.utils.toArray<HTMLElement>(".mp-row").forEach((row) => {
           gsap.fromTo(row, { "--draw": 0 }, { "--draw": 1, duration: 1.2, ease: "power3.out", scrollTrigger: { trigger: row, start: "top 88%", once: true } })
         })
+
+        // section titles: words rise and sharpen as each title arrives
+        gsap.utils.toArray<HTMLElement>(".mp-h2").forEach((h) => {
+          SplitText.create(h, {
+            type: "words",
+            autoSplit: true,
+            onSplit: (self) =>
+              gsap.from(self.words, { yPercent: 60, opacity: 0, filter: "blur(8px)", duration: 1, ease: "power3.out", stagger: 0.07, scrollTrigger: { trigger: h, start: "top 86%", once: true } }),
+          })
+        })
+
+        // about statement: words light up one by one as you read down
+        const statement = el.querySelector<HTMLElement>(".mp-about-text")
+        if (statement)
+          SplitText.create(statement, {
+            type: "words",
+            autoSplit: true,
+            onSplit: (self) =>
+              gsap.fromTo(self.words, { opacity: 0.18 }, { opacity: 1, ease: "none", stagger: 0.12, scrollTrigger: { trigger: statement, start: "top 80%", end: "bottom 45%", scrub: true } }),
+          })
 
         // about: portrait parallax
         gsap.fromTo(".mp-photo img", { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: ".mp-photo", start: "top bottom", end: "bottom top", scrub: true } })
