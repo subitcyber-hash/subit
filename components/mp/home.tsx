@@ -15,6 +15,8 @@ import Aurora from "./reactbits/Aurora"
 import { PathTrail } from "./path-trail"
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP)
+// phones: the address bar sliding away resizes the viewport; don't re-measure every ScrollTrigger when that happens
+ScrollTrigger.config({ ignoreMobileResize: true })
 
 const EMAIL = "subitfuego@subit.site"
 
