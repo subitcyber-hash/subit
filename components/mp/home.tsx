@@ -268,7 +268,7 @@ export function Home() {
       </noscript>
       <style>{`html, body { background: #0A0E1A; }`}</style>
       <div className="mp-aurora" aria-hidden>
-        <Aurora colorStops={["#18223A", "#6F86C9", "#202C4A"]} amplitude={0.9} blend={0.6} speed={0.5} height={0.5} glow={0.5} opacity={0.42} mouseInteraction={false} paused={reduceMotion} />
+        <Aurora colorStops={["#18223A", "#6F86C9", "#202C4A"]} amplitude={0.9} blend={0.6} speed={0.5} height={0.5} glow={0.5} opacity={0.42} dpr={1} mouseInteraction={false} paused={reduceMotion} />
       </div>
       <div className="mp-progress" aria-hidden />
 
