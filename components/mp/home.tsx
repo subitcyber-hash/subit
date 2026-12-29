@@ -13,6 +13,7 @@ import "./mp.css"
 import { ageYears } from "@/lib/age"
 import Aurora from "./reactbits/Aurora"
 import { PathTrail } from "./path-trail"
+import { VantaNet } from "./vanta-net"
 import { PROJECTS } from "./projects-data"
 import { CodeSnippet } from "./code-snippet"
 import Link from "next/link"
@@ -280,6 +281,7 @@ export function Home() {
 
       <main id="top">
         <section className="mp-hero">
+          <VantaNet />
           <div className="mp-wrap mp-hero-in" style={{ width: "100%" }}>
             <h1 className="mp-h1">
               <span className="mp-line"><span>Web developer</span></span>

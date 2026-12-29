@@ -233,3 +233,6 @@
   .mp-stack.mp-h .mp-hprog { display: block; position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(16px, 3.2vh, 30px); height: 2px; background: var(--line); border-radius: 2px; z-index: 2; }
   .mp-stack.mp-h .mp-hprog span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); border-radius: 2px; }
 }
+
+.mp-vanta { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .27; -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent); }
+.mp-hero > .mp-hero-in { position: relative; z-index: 1; }
