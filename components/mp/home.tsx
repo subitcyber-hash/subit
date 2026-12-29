@@ -148,15 +148,35 @@ export function Home() {
         gsap.fromTo(".mp-photo img", { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: ".mp-photo", start: "top bottom", end: "bottom top", scrub: true } })
       })
 
-      // stacked panels: the one showpiece (desktop only, because on a phone they simply stack)
+      // desktop: the work section pins and the cards travel sideways as you scroll down.
+      // Each card swells in as it arrives, its text and its frame slide at different speeds, then it recedes as the next one takes over.
       mm.add("(min-width: 861px) and (prefers-reduced-motion: no-preference)", () => {
-        const panels = gsap.utils.toArray<HTMLElement>(".mp-panel")
-        panels.forEach((panel, i) => {
-          const next = panels[i + 1]
-          if (!next) return
-          const tl = gsap.timeline({ scrollTrigger: { trigger: next, start: "top bottom", end: "top top", scrub: true } })
-          tl.to(panel.querySelector(".mp-pin"), { scale: 0.92, ease: "none" }, 0).to(panel.querySelector(".mp-dim"), { opacity: 0.6, ease: "none" }, 0)
+        const stack = el.querySelector<HTMLElement>(".mp-stack")
+        const track = el.querySelector<HTMLElement>(".mp-track")
+        const bar = el.querySelector<HTMLElement>(".mp-hprog span")
+        if (!stack || !track) return
+        stack.classList.add("mp-h")
+        const dist = () => Math.max(0, track.scrollWidth - stack.clientWidth)
+        const slide = gsap.to(track, {
+          x: () => -dist(),
+          ease: "none",
+          scrollTrigger: { trigger: stack, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 0.7, invalidateOnRefresh: true, anticipatePin: 1 },
         })
+        if (bar) gsap.to(bar, { scaleX: 1, ease: "none", scrollTrigger: { trigger: stack, start: "top top", end: () => "+=" + dist(), scrub: true, invalidateOnRefresh: true } })
+        gsap.utils.toArray<HTMLElement>(".mp-panel").forEach((panel) => {
+          const pin = panel.querySelector(".mp-pin")
+          const text = panel.querySelector(".mp-pin > div:first-child")
+          const frame = panel.querySelector(".mp-frame")
+          const st = { trigger: panel, containerAnimation: slide, start: "left 100%", end: "right 0%", scrub: true }
+          gsap
+            .timeline({ defaults: { ease: "none" }, scrollTrigger: st })
+            .fromTo(pin, { scale: 0.86, opacity: 0.35 }, { scale: 1, opacity: 1, duration: 0.3 }, 0)
+            .to(pin, { duration: 0.35 }, 0.3)
+            .to(pin, { scale: 0.9, opacity: 0.35, duration: 0.35 }, 0.65)
+          if (text) gsap.fromTo(text, { x: 90 }, { x: -90, ease: "none", scrollTrigger: st })
+          if (frame) gsap.fromTo(frame, { x: 180 }, { x: -180, ease: "none", scrollTrigger: st })
+        })
+        return () => stack.classList.remove("mp-h")
       })
 
       // phones: every card is scrubbed by the scroll, so each swipe moves it. It tips up out of depth on the way in,
@@ -291,6 +311,7 @@ export function Home() {
             <p className="mp-note">Two client-style sites and the portfolio you're on. I designed and built all three.</p>
           </div>
           <div className="mp-stack">
+            <div className="mp-track">
             {PROJECTS.map((p) => (
               <article key={p.title} className="mp-panel">
                 <div className="mp-pin">
@@ -324,6 +345,8 @@ export function Home() {
                 <div className="mp-dim" aria-hidden style={{ position: "absolute", inset: 0, background: "#0A0E1A", opacity: 0, pointerEvents: "none", borderRadius: "28px 28px 0 0" }} />
               </article>
             ))}
+            </div>
+            <div className="mp-hprog" aria-hidden><span /></div>
           </div>
           <div className="mp-wrap mp-work-all">
             <Link className="mp-btn" href="/projects">View all projects</Link>

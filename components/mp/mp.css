@@ -222,3 +222,14 @@
 }
 .pj-media .mp-frame { border-radius: 28px; }
 @media (max-width: 860px) { .pj-media .mp-frame { border-radius: 20px; } }
+
+/* work: sideways card track on desktop (the .mp-h class is added by GSAP only when motion is allowed) */
+.mp-hprog { display: none; }
+@media (min-width: 861px) {
+  .mp-stack.mp-h { height: 100svh; overflow: clip; }
+  .mp-stack.mp-h .mp-track { display: flex; height: 100%; width: max-content; will-change: transform; }
+  .mp-stack.mp-h .mp-panel { position: relative; top: auto; flex: 0 0 100vw; width: 100vw; height: 100%; padding: clamp(76px, 11vh, 110px) clamp(16px, 3vw, 44px) clamp(40px, 7vh, 72px); box-sizing: border-box; }
+  .mp-stack.mp-h .mp-pin { border-radius: 28px; box-shadow: 0 30px 90px -40px rgba(212, 180, 131, .22); transform-origin: 50% 50%; }
+  .mp-stack.mp-h .mp-hprog { display: block; position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(16px, 3.2vh, 30px); height: 2px; background: var(--line); border-radius: 2px; z-index: 2; }
+  .mp-stack.mp-h .mp-hprog span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); border-radius: 2px; }
+}
