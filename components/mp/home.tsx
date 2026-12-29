@@ -136,6 +136,11 @@ export function Home() {
           end: "max",
           onUpdate: (self) => nav?.classList.toggle("is-hidden", self.direction === 1 && self.scroll() > 160),
         })
+        ScrollTrigger.create({
+          start: 40,
+          end: "max",
+          onToggle: (self) => nav?.classList.toggle("is-solid", self.isActive),
+        })
 
         // work: each screenshot drifts inside its frame
         gsap.utils.toArray<HTMLElement>(".mp-panel").forEach((panel) => {
@@ -183,15 +188,21 @@ export function Home() {
         })
       })
 
-      // phones: each project card rises and settles as it arrives, its text staggers in and the browser frame slides up
+      // phones: every card is scrubbed by the scroll, so each swipe moves it. It tips up out of depth on the way in,
+      // holds flat while you read, then leans back and dims as it leaves. Text and frame glide at different speeds.
       mm.add("(max-width: 860px) and (prefers-reduced-motion: no-preference)", () => {
         gsap.utils.toArray<HTMLElement>(".mp-panel").forEach((panel) => {
           const pin = panel.querySelector(".mp-pin")
           const frame = panel.querySelector(".mp-frame")
           const copy = panel.querySelectorAll(".mp-pin h3, .mp-p-kind, .mp-p-desc, .mp-p-meta, .mp-p-link")
-          gsap.fromTo(pin, { scale: 0.9, y: 70, opacity: 0.2 }, { scale: 1, y: 0, opacity: 1, ease: "none", scrollTrigger: { trigger: panel, start: "top 100%", end: "top 55%", scrub: true } })
-          gsap.fromTo(copy, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.08, ease: "power3.out", scrollTrigger: { trigger: panel, start: "top 72%", once: true } })
-          if (frame) gsap.fromTo(frame, { y: 60, rotate: 2.5, opacity: 0 }, { y: 0, rotate: 0, opacity: 1, duration: 1, ease: "power3.out", scrollTrigger: { trigger: frame, start: "top 90%", once: true } })
+          gsap.set(panel, { transformPerspective: 900 })
+          gsap
+            .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: panel, start: "top 98%", end: "bottom 2%", scrub: 0.6 } })
+            .fromTo(pin, { rotateX: 16, scale: 0.9, y: 90, opacity: 0.15, transformOrigin: "50% 100%" }, { rotateX: 0, scale: 1, y: 0, opacity: 1, duration: 0.3 }, 0)
+            .to(pin, { duration: 0.4 }, 0.3)
+            .to(pin, { rotateX: -8, scale: 0.94, y: -30, opacity: 0.35, transformOrigin: "50% 0%", duration: 0.3 }, 0.7)
+            .fromTo(copy, { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, stagger: 0.04 }, 0.08)
+            .fromTo(frame, { y: 90, rotate: 4 }, { y: -50, rotate: -2.5, duration: 1 }, 0)
         })
       })
 
