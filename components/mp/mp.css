@@ -49,7 +49,8 @@
 .mp-links { display: flex; gap: clamp(18px, 3vw, 40px); font-size: 15px; font-weight: 500; }
 .mp-links a { position: relative; padding: 6px 0; }
 .mp-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1.5px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .3s; }
-.mp-links a:hover::after { transform: scaleX(1); }
+.mp-links a:hover::after, .mp-links a.is-current::after { transform: scaleX(1); }
+.mp-links a.is-current { color: var(--accent); }
 .mp-nav.on-dark { color: #ECE9E1; }
 
 /* hero */
@@ -74,7 +75,7 @@
 .mp-facts { margin: 0; }
 
 /* work */
-.mp-work-head { padding: clamp(80px, 14vh, 160px) 0 clamp(36px, 6vh, 72px); display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+.mp-work-head { padding-top: clamp(80px, 14vh, 160px); padding-bottom: clamp(36px, 6vh, 72px); display: flex; justify-content: space-between; align-items: end; gap: 24px; }
 .mp-h2 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 4.4vw, 70px); line-height: 1.06; letter-spacing: -.025em; }
 .mp-note { color: var(--mute); max-width: 22em; font-size: 16px; }
 .mp-stack { position: relative; }

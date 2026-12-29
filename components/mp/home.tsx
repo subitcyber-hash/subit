@@ -176,6 +176,20 @@ export function Home() {
               gsap.fromTo(self.words, { opacity: 0.18 }, { opacity: 1, ease: "none", stagger: 0.12, scrollTrigger: { trigger: statement, start: "top 80%", end: "bottom 45%", scrub: true } }),
           })
 
+        // ScrollTrigger scene work, all riding the same Lenis scroll:
+        // the hero lifts away and softens as you leave it
+        gsap.to(".mp-hero-in", { yPercent: -10, opacity: 0.25, ease: "none", scrollTrigger: { trigger: ".mp-hero", start: "top top", end: "bottom top", scrub: true } })
+        // section titles drift a little slower than the page
+        gsap.utils.toArray<HTMLElement>(".mp-h2").forEach((h) => {
+          gsap.fromTo(h, { y: 36 }, { y: -36, ease: "none", scrollTrigger: { trigger: h, start: "top bottom", end: "bottom top", scrub: true } })
+        })
+        // the nav marks the section you are reading
+        ;["work", "services", "about", "contact"].forEach((id) => {
+          const link = el.querySelector(`.mp-links a[href="#${id}"]`)
+          const sec = el.querySelector(`#${id}`)
+          if (link && sec) ScrollTrigger.create({ trigger: sec, start: "top 55%", end: "bottom 55%", toggleClass: { targets: link, className: "is-current" } })
+        })
+
         // about: portrait parallax
         gsap.fromTo(".mp-photo img", { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: ".mp-photo", start: "top bottom", end: "bottom top", scrub: true } })
       })
