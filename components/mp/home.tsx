@@ -12,6 +12,7 @@ import "@fontsource-variable/instrument-sans"
 import "./mp.css"
 import { ageYears } from "@/lib/age"
 import Aurora from "./reactbits/Aurora"
+import { PathTrail } from "./path-trail"
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP)
 
@@ -270,6 +271,7 @@ export function Home() {
       <div className="mp-aurora" aria-hidden>
         <Aurora colorStops={["#18223A", "#6F86C9", "#202C4A"]} amplitude={0.9} blend={0.6} speed={0.5} height={0.5} glow={0.5} opacity={0.42} dpr={1} mouseInteraction={false} paused={reduceMotion} />
       </div>
+      <PathTrail />
       <div className="mp-progress" aria-hidden />
 
       <header className="mp-nav">
