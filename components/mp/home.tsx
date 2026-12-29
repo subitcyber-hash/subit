@@ -13,61 +13,15 @@ import "./mp.css"
 import { ageYears } from "@/lib/age"
 import Aurora from "./reactbits/Aurora"
 import { PathTrail } from "./path-trail"
+import { PROJECTS } from "./projects-data"
+import { CodeSnippet } from "./code-snippet"
+import Link from "next/link"
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP)
 // phones: the address bar sliding away resizes the viewport; don't re-measure every ScrollTrigger when that happens
 ScrollTrigger.config({ ignoreMobileResize: true })
 
 const EMAIL = "subitfuego@subit.site"
-
-type Project = {
-  title: string
-  kind: string
-  description: string
-  meta: string[]
-  href: string
-  cta: string
-  url: string
-  image?: string
-  ar?: number
-  alt?: string
-}
-
-const PROJECTS: Project[] = [
-  {
-    title: "VEXORA",
-    kind: "Gaming news website",
-    description: "News, guides, honest reviews, downloads and gear picks, all written from the player's side of the screen.",
-    meta: ["Design", "Development", "Content site"],
-    href: "https://vexora.subit.site/",
-    cta: "Visit vexora.subit.site",
-    url: "vexora.subit.site",
-    image: "/vexora-site.webp",
-    ar: (1600 / 767) * 1.12,
-    alt: "Screenshot of the VEXORA gaming news website",
-  },
-  {
-    title: "NOIRÉ",
-    kind: "Restaurant website",
-    description: "A contemporary restaurant site built around the food, the ingredients and the evening: dark, elegant and easy to book from a phone.",
-    meta: ["Design", "Development", "Landing page"],
-    href: "https://noire.subit.site/",
-    cta: "Visit noire.subit.site",
-    url: "noire.subit.site",
-    image: "/noire-preview.webp",
-    ar: (1600 / 1067) * 1.12,
-    alt: "Screenshot of the NOIRÉ restaurant website",
-  },
-  {
-    title: "subit.site",
-    kind: "This portfolio",
-    description: "Designed and coded from scratch. Smooth scrolling comes from Lenis, the motion from GSAP, and every page is deployed on Vercel.",
-    meta: ["Next.js", "Tailwind", "GSAP", "Lenis"],
-    href: "https://github.com/subitcyber-hash/subit",
-    cta: "Read the code on GitHub",
-    url: "subit.site",
-  },
-]
 
 const SERVICES = [
   {
@@ -363,25 +317,16 @@ export function Home() {
                         <img src={p.image} alt={p.alt} loading="lazy" />
                       </div>
                     ) : (
-                      <pre className="mp-code" aria-label="Code from this site: Lenis smooth scrolling connected to GSAP ScrollTrigger">
-                        <span className="c">{"// smooth scroll, driven by one loop"}</span>{"\n"}
-                        <span className="k">const</span> lenis = <span className="k">new</span> <span className="f">Lenis</span>({"{"} autoRaf: <span className="k">true</span> {"}"}){"\n"}
-                        lenis.<span className="f">on</span>(<span className="s">"scroll"</span>, ScrollTrigger.update){"\n\n"}
-                        <span className="c">{"// the reading bar at the top of the page"}</span>{"\n"}
-                        gsap.<span className="f">to</span>(<span className="s">".mp-progress"</span>, {"{"}{"\n"}
-                        {"  "}scaleX: <span className="k">1</span>,{"\n"}
-                        {"  "}ease: <span className="s">"none"</span>,{"\n"}
-                        {"  "}scrollTrigger: {"{"} scrub: <span className="k">true</span> {"}"},{"\n"}
-                        {"}"}){"\n\n"}
-                        <span className="c">{"// motion only if the visitor allows it"}</span>{"\n"}
-                        mm.<span className="f">add</span>(<span className="s">"(prefers-reduced-motion: no-preference)"</span>, () =&gt; {"{"} ... {"}"})
-                      </pre>
+                      <CodeSnippet />
                     )}
                   </div>
                 </div>
                 <div className="mp-dim" aria-hidden style={{ position: "absolute", inset: 0, background: "#0A0E1A", opacity: 0, pointerEvents: "none", borderRadius: "28px 28px 0 0" }} />
               </article>
             ))}
+          </div>
+          <div className="mp-wrap mp-work-all">
+            <Link className="mp-btn" href="/projects">View all projects</Link>
           </div>
         </section>
 
