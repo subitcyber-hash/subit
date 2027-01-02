@@ -12,9 +12,9 @@ import "@fontsource-variable/instrument-sans"
 import "./mp.css"
 import { ageYears } from "@/lib/age"
 import Aurora from "./reactbits/Aurora"
+import { SiteParticles } from "./site-particles"
 import { PathTrail } from "./path-trail"
 import { AURORA_STOPS, BRAND } from "./tokens"
-import { VantaNet } from "./vanta-net"
 import { PROJECTS } from "./projects-data"
 import { CodeSnippet } from "./code-snippet"
 import Link from "next/link"
@@ -263,6 +263,7 @@ export function Home() {
       <div className="mp-aurora" aria-hidden>
         <Aurora colorStops={AURORA_STOPS} amplitude={0.9} blend={0.6} speed={0.5} height={0.5} glow={0.5} opacity={0.6} dpr={1} mouseInteraction={false} paused={reduceMotion} />
       </div>
+      <SiteParticles paused={reduceMotion} />
       <PathTrail />
       <div className="mp-progress" aria-hidden />
 
@@ -282,7 +283,6 @@ export function Home() {
 
       <main id="top">
         <section className="mp-hero">
-          <VantaNet />
           <div className="mp-wrap mp-hero-in" style={{ width: "100%" }}>
             <h1 className="mp-h1">
               <span className="mp-line"><span>Web developer</span></span>
