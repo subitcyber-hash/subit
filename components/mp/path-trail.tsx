@@ -10,7 +10,7 @@ import { BRAND } from "./tokens"
 
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin, DrawSVGPlugin, useGSAP)
 
-// A thin wavy thread down the right edge. A gold bead rides it with GSAP MotionPath as you scroll, and the thread
+// A thin wavy thread down the right edge. A copper bead rides it with GSAP MotionPath as you scroll, and the thread
 // draws behind it, so the line doubles as a reading-progress marker for the whole page.
 const W = 16
 
@@ -55,8 +55,8 @@ export function PathTrail() {
   return (
     <div ref={box} className="mp-trail" aria-hidden>
       <svg width={W} height={h} viewBox={`0 0 ${W} ${h}`}>
-        <path className="mp-trail-line" d={buildPath(h)} fill="none" stroke={BRAND.gold} strokeOpacity=".45" strokeWidth="1.25" strokeLinecap="round" />
-        <circle className="mp-trail-dot" r="3.5" cx="0" cy="0" fill={BRAND.gold} />
+        <path className="mp-trail-line" d={buildPath(h)} fill="none" stroke={BRAND.copper} strokeOpacity=".45" strokeWidth="1.25" strokeLinecap="round" />
+        <circle className="mp-trail-dot" r="3.5" cx="0" cy="0" fill={BRAND.copper} />
       </svg>
     </div>
   )

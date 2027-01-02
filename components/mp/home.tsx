@@ -259,7 +259,7 @@ export function Home() {
       <noscript>
         <style>{`.mp-pre .mp-line > span, .mp-pre .mp-in { visibility: visible !important; }`}</style>
       </noscript>
-      <style>{`html, body { background: ${BRAND.midnight}; }`}</style>
+      <style>{`html, body { background: ${BRAND.obsidian}; }`}</style>
       <div className="mp-aurora" aria-hidden>
         <Aurora colorStops={AURORA_STOPS} amplitude={0.9} blend={0.6} speed={0.5} height={0.5} glow={0.5} opacity={0.6} dpr={1} mouseInteraction={false} paused={reduceMotion} />
       </div>
@@ -345,7 +345,7 @@ export function Home() {
                     )}
                   </div>
                 </div>
-                <div className="mp-dim" aria-hidden style={{ position: "absolute", inset: 0, background: BRAND.midnight, opacity: 0, pointerEvents: "none", borderRadius: "28px 28px 0 0" }} />
+                <div className="mp-dim" aria-hidden style={{ position: "absolute", inset: 0, background: BRAND.obsidian, opacity: 0, pointerEvents: "none", borderRadius: "28px 28px 0 0" }} />
               </article>
             ))}
             </div>

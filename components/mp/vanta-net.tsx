@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react"
 
-// Vanta.js "Net": a slowly drifting web of gold points that leans toward the pointer. Hero only, mouse devices only,
+// Vanta.js "Net": a slowly drifting web of copper points that leans toward the pointer. Hero only, mouse devices only,
 // loaded on demand so it never weighs down the first paint, and left out entirely for reduced motion.
 export function VantaNet() {
   const ref = useRef<HTMLDivElement>(null)
@@ -27,7 +27,7 @@ export function VantaNet() {
         minWidth: 200,
         scale: 1,
         scaleMobile: 1,
-        color: 0xd4b483, // BRAND.gold
+        color: 0xcf9b6f, // BRAND.copper
         backgroundAlpha: 0,
         points: 9,
         maxDistance: 22,

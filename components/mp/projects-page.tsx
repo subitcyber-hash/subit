@@ -149,7 +149,7 @@ export function ProjectsPage() {
 
   return (
     <div ref={root} className="mp pj pj-pre">
-      <style>{`html, body { background: ${BRAND.midnight}; }`}</style>
+      <style>{`html, body { background: ${BRAND.obsidian}; }`}</style>
       <div className="mp-aurora" aria-hidden>
         <Aurora colorStops={AURORA_STOPS} amplitude={0.9} blend={0.6} speed={0.5} height={0.5} glow={0.5} opacity={0.6} dpr={1} mouseInteraction={false} paused={reduceMotion} />
       </div>

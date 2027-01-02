@@ -6,18 +6,18 @@ One source of truth for the site. The tokens live at the top of `components/mp/m
 
 | Token | Value | Use |
 |---|---|---|
-| `--midnight` | `#0A0E1A` | Page background, text on gold |
-| `--ivory` | `#ECE9E1` | Headings and body text |
-| `--gold` | `#D4B483` | The accent: buttons, links, current item, progress, focus |
+| `--obsidian` | `#0F0E0D` | Page background, text on copper |
+| `--ivory` | `#EFEAE2` | Headings and body text (bone) |
+| `--copper` | `#CF9B6F` | The accent: buttons, links, current item, progress, focus |
 
 Everything else is a tint of one of these three:
 
-- **Midnight tints** (surfaces and lines): `--surface #121A2E`, `--surface-2 #18223A`, `--surface-3 #202C4A`, `--line #2A3555`, `--haze #3A4A78` (background glow only).
-- **Ivory tint:** `--mute #9AA3B8` for secondary text.
-- **Gold tints:** `--gold-soft #E8D5B0` (code strings), `--gold-deep #B8975F` (hover).
-- **Error only:** `--danger #E8998F`.
+- **Obsidian tints** (surfaces and lines): `--surface #171513`, `--surface-2 #1E1B18`, `--surface-3 #26221E`, `--line #3A342E`, `--haze #5A4A3C` (background glow only).
+- **Ivory tint:** `--mute #A39B90` for secondary text.
+- **Copper tints:** `--copper-soft #E6C3A1` (code strings), `--copper-deep #B07A4F` (hover).
+- **Error only:** `--danger #EA8A8A`.
 
-Rules: gold is used sparingly, one accent per view. Text is always ivory or mute on midnight or a midnight tint. Contrast: ivory 15.9:1, mute 7.6:1, gold 9.8:1 on midnight.
+Rules: copper is used sparingly, one accent per view. Text is always ivory or mute on obsidian or an obsidian tint. Contrast: bone about 15:1, mute about 7:1, copper about 8:1 on obsidian.
 
 ## 2. Fonts (2)
 
@@ -38,4 +38,4 @@ Page gutter: `--pad` = `clamp(--s-5, 5vw, --s-8)`. Fluid gaps may use `clamp(--s
 
 ## Changing the brand
 
-Change the three values in `.mp { ... }` and `tokens.ts`. Tints follow by hand; keep them in the same hue as midnight.
+Change the three values in `.mp { ... }` and `tokens.ts`. Tints follow by hand; keep them in the same warm hue as obsidian.
