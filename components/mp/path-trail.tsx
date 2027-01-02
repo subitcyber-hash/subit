@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { MotionPathPlugin } from "gsap/MotionPathPlugin"
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin"
 import { useGSAP } from "@gsap/react"
+import { BRAND } from "./tokens"
 
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin, DrawSVGPlugin, useGSAP)
 
@@ -54,8 +55,8 @@ export function PathTrail() {
   return (
     <div ref={box} className="mp-trail" aria-hidden>
       <svg width={W} height={h} viewBox={`0 0 ${W} ${h}`}>
-        <path className="mp-trail-line" d={buildPath(h)} fill="none" stroke="#D4B483" strokeOpacity=".45" strokeWidth="1.25" strokeLinecap="round" />
-        <circle className="mp-trail-dot" r="3.5" cx="0" cy="0" fill="#D4B483" />
+        <path className="mp-trail-line" d={buildPath(h)} fill="none" stroke={BRAND.gold} strokeOpacity=".45" strokeWidth="1.25" strokeLinecap="round" />
+        <circle className="mp-trail-dot" r="3.5" cx="0" cy="0" fill={BRAND.gold} />
       </svg>
     </div>
   )

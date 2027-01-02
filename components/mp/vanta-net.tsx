@@ -27,7 +27,7 @@ export function VantaNet() {
         minWidth: 200,
         scale: 1,
         scaleMobile: 1,
-        color: 0xd4b483,
+        color: 0xd4b483, // BRAND.gold
         backgroundAlpha: 0,
         points: 9,
         maxDistance: 22,

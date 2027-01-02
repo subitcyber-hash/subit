@@ -13,6 +13,7 @@ import "./mp.css"
 import { ageYears } from "@/lib/age"
 import Aurora from "./reactbits/Aurora"
 import { PathTrail } from "./path-trail"
+import { AURORA_STOPS, BRAND } from "./tokens"
 import { VantaNet } from "./vanta-net"
 import { PROJECTS } from "./projects-data"
 import { CodeSnippet } from "./code-snippet"
@@ -258,9 +259,9 @@ export function Home() {
       <noscript>
         <style>{`.mp-pre .mp-line > span, .mp-pre .mp-in { visibility: visible !important; }`}</style>
       </noscript>
-      <style>{`html, body { background: #0A0E1A; }`}</style>
+      <style>{`html, body { background: ${BRAND.midnight}; }`}</style>
       <div className="mp-aurora" aria-hidden>
-        <Aurora colorStops={["#18223A", "#6F86C9", "#202C4A"]} amplitude={0.9} blend={0.6} speed={0.5} height={0.5} glow={0.5} opacity={0.42} dpr={1} mouseInteraction={false} paused={reduceMotion} />
+        <Aurora colorStops={AURORA_STOPS} amplitude={0.9} blend={0.6} speed={0.5} height={0.5} glow={0.5} opacity={0.6} dpr={1} mouseInteraction={false} paused={reduceMotion} />
       </div>
       <PathTrail />
       <div className="mp-progress" aria-hidden />
@@ -344,7 +345,7 @@ export function Home() {
                     )}
                   </div>
                 </div>
-                <div className="mp-dim" aria-hidden style={{ position: "absolute", inset: 0, background: "#0A0E1A", opacity: 0, pointerEvents: "none", borderRadius: "28px 28px 0 0" }} />
+                <div className="mp-dim" aria-hidden style={{ position: "absolute", inset: 0, background: BRAND.midnight, opacity: 0, pointerEvents: "none", borderRadius: "28px 28px 0 0" }} />
               </article>
             ))}
             </div>

@@ -13,6 +13,7 @@ import "@fontsource-variable/instrument-sans"
 import "./mp.css"
 import Aurora from "./reactbits/Aurora"
 import { PathTrail } from "./path-trail"
+import { AURORA_STOPS, BRAND } from "./tokens"
 import { PROJECTS } from "./projects-data"
 import { CodeSnippet } from "./code-snippet"
 
@@ -148,9 +149,9 @@ export function ProjectsPage() {
 
   return (
     <div ref={root} className="mp pj pj-pre">
-      <style>{`html, body { background: #0A0E1A; }`}</style>
+      <style>{`html, body { background: ${BRAND.midnight}; }`}</style>
       <div className="mp-aurora" aria-hidden>
-        <Aurora colorStops={["#18223A", "#6F86C9", "#202C4A"]} amplitude={0.9} blend={0.6} speed={0.5} height={0.5} glow={0.5} opacity={0.42} dpr={1} mouseInteraction={false} paused={reduceMotion} />
+        <Aurora colorStops={AURORA_STOPS} amplitude={0.9} blend={0.6} speed={0.5} height={0.5} glow={0.5} opacity={0.6} dpr={1} mouseInteraction={false} paused={reduceMotion} />
       </div>
       <PathTrail />
       <div className="mp-progress" aria-hidden />
