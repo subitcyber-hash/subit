@@ -29,9 +29,9 @@ export function VantaNet() {
         scaleMobile: 1,
         color: 0xcf9b6f, // BRAND.copper
         backgroundAlpha: 0,
-        points: 9,
-        maxDistance: 22,
-        spacing: 18,
+        points: 6,
+        maxDistance: 24,
+        spacing: 26,
         showDots: true,
       })
     })
